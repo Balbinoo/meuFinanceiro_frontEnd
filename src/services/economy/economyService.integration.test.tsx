@@ -145,8 +145,8 @@ describe("Integração - getFilteredExpenseCategories", () => {
     );
 
     expect(foodCategory).toBeDefined();
-    expect(foodCategory?.count).toBe(10);
-    expect(foodCategory?.total_amount).toBe(1618.2);
+    expect(foodCategory?.count).toBe(17);
+    expect(foodCategory?.total_amount).toBe(4057.7);
   });
 
   it("deve rejeitar a requisição quando não houver token", async () => {
@@ -237,8 +237,8 @@ describe("Integração - getTopExpensesFiltered", () => {
     expect(expense).toEqual({
       store: "Imobiliária Central",
       category: "Housing",
-      total_amount: 10150.0,
-      frequency: 7,
+      total_amount: 11600,
+      frequency: 8,
     });
   });
 

@@ -72,7 +72,7 @@ describe("Integração - monthlyIncome", () => {
   it("deve consultar o backend e retornar o saldo monthlyIncome correto", async () => {
     const result = await monthlyIncome();
 
-    expect(result).toEqual({ monthly_income: 17552.0 });
+    expect(result).toEqual({ monthly_income: 13505.0 });
   });
 
   it("deve retornar um objeto com a chave monthlyIncome e um valor numérico finito", async () => {
@@ -98,7 +98,7 @@ describe("Integração - monthlyExpense", () => {
   it("deve consultar o backend e retornar o saldo monthlyExpense correto", async () => {
     const result = await monthlyExpense();
 
-    expect(result).toEqual({ monthly_expense: 3201.0 });
+    expect(result).toEqual({ monthly_expense: 3175.1 });
   });
 
   it("deve retornar um objeto com a chave monthlyExpense e um valor numérico finito", async () => {
@@ -125,7 +125,7 @@ describe("Integração - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3201, income: 17552, label: "11" }]),
+      expect.arrayContaining([{ expense: 3175.1, income: 13505, label: "12" }]),
     );
   });
 
@@ -195,12 +195,12 @@ describe("Integração - getRecentTransactions", () => {
     expect(result).toEqual(
       expect.arrayContaining([
         {
-          id: 70,
+          id: 80,
           type: "expense",
           description: "Renner",
           category: "Shopping",
-          amount: 315.9,
-          date: "2026-11-16",
+          amount: 299.9,
+          date: "2026-12-16",
         },
       ]),
     );
@@ -277,7 +277,7 @@ describe("Integração - lastMonthlyIncome", () => {
     const result = await lastMonthlyIncome();
 
     expect(result).toHaveProperty("last_monthly_income");
-    expect(result).toEqual({ last_monthly_income: 17552 });
+    expect(result).toEqual({ last_monthly_income: 13505 });
   });
 
   it("deve retornar um valor numérico finito", async () => {
@@ -301,7 +301,7 @@ describe("Integração - lastMonthlyExpense", () => {
     const result = await lastMonthlyExpense();
 
     expect(result).toHaveProperty("last_monthly_expense");
-    expect(result).toEqual({ last_monthly_expense: 3036.9 });
+    expect(result).toEqual({ last_monthly_expense: 3201 });
   });
 
   it("deve retornar um valor numérico finito", async () => {

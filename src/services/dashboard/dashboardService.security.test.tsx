@@ -83,7 +83,7 @@ describe("Isolamento de dados - monthlyIncome", () => {
 
     const result = await monthlyIncome();
 
-    expect(result).toEqual({ monthly_income: 17552 });
+    expect(result).toEqual({ monthly_income: 13505 });
   });
 
   it("deve retornar somente o monthlyIncome do usuário 2", async () => {
@@ -91,7 +91,7 @@ describe("Isolamento de dados - monthlyIncome", () => {
 
     const result = await monthlyIncome();
 
-    expect(result).toEqual({ monthly_income: 16000 });
+    expect(result).toEqual({ monthly_income: 17552 });
   });
 
   it("não deve retornar o monthlyIncome do usuário 1 quando autenticado como usuário 2", async () => {
@@ -99,8 +99,8 @@ describe("Isolamento de dados - monthlyIncome", () => {
 
     const result = await monthlyIncome();
 
-    expect(result.monthly_income).not.toBe(17552);
-    expect(result.monthly_income).toBe(16000);
+    expect(result.monthly_income).not.toBe(13505);
+    expect(result.monthly_income).toBe(17552);
   });
 });
 
@@ -110,7 +110,7 @@ describe("Isolamento de dados - monthlyExpense", () => {
 
     const result = await monthlyExpense();
 
-    expect(result).toEqual({ monthly_expense: 3201 });
+    expect(result).toEqual({ monthly_expense: 3175.1 });
   });
 
   it("deve retornar somente o monthlyExpense do usuário 2", async () => {
@@ -118,7 +118,7 @@ describe("Isolamento de dados - monthlyExpense", () => {
 
     const result = await monthlyExpense();
 
-    expect(result).toEqual({ monthly_expense: 3227.5 });
+    expect(result).toEqual({ monthly_expense: 3076.6 });
   });
 
   it("não deve retornar o monthlyExpense do usuário 1 quando autenticado como usuário 2", async () => {
@@ -126,8 +126,8 @@ describe("Isolamento de dados - monthlyExpense", () => {
 
     const result = await monthlyExpense();
 
-    expect(result.monthly_expense).not.toBe(3201);
-    expect(result.monthly_expense).toBe(3227.5);
+    expect(result.monthly_expense).not.toBe(3175.1);
+    expect(result.monthly_expense).toBe(3076.6);
   });
 });
 
@@ -138,7 +138,7 @@ describe("Isolamento de dados - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3201, income: 17552, label: "11" }]),
+      expect.arrayContaining([{ expense: 3175.1, income: 13505, label: "12" }]),
     );
   });
 
@@ -148,7 +148,7 @@ describe("Isolamento de dados - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3227.5, income: 16000, label: "11" }]),
+      expect.arrayContaining([{ expense: 3076.6, income: 17552, label: "12" }]),
     );
   });
 
@@ -161,7 +161,7 @@ describe("Isolamento de dados - monthlySummary", () => {
       expect.arrayContaining([{ expense: 3201, income: 17552, label: "11" }]),
     );
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3227.5, income: 16000, label: "11" }]),
+      expect.arrayContaining([{ expense: 3076.6, income: 17552, label: "12" }]),
     );
   });
 });
@@ -210,12 +210,12 @@ describe("Isolamento de dados - getRecentTransactions", () => {
     expect(result).toEqual(
       expect.arrayContaining([
         {
-          id: 70,
+          id: 80,
           type: "expense",
           description: "Renner",
           category: "Shopping",
-          amount: 315.9,
-          date: "2026-11-16",
+          amount: 299.9,
+          date: "2026-12-16",
         },
       ]),
     );
@@ -229,12 +229,12 @@ describe("Isolamento de dados - getRecentTransactions", () => {
     expect(result).toEqual(
       expect.arrayContaining([
         {
-          id: 143,
+          id: 163,
           type: "expense",
-          description: "Renner",
+          description: "Riachuelo",
           category: "Shopping",
-          amount: 315.9,
-          date: "2026-11-16",
+          amount: 275,
+          date: "2026-12-16",
         },
       ]),
     );
@@ -260,12 +260,12 @@ describe("Isolamento de dados - getRecentTransactions", () => {
     expect(result).toEqual(
       expect.arrayContaining([
         {
-          id: 143,
+          id: 163,
           type: "expense",
-          description: "Renner",
+          description: "Riachuelo",
           category: "Shopping",
-          amount: 315.9,
-          date: "2026-11-16",
+          amount: 275,
+          date: "2026-12-16",
         },
       ]),
     );
@@ -321,7 +321,7 @@ describe("Isolamento de dados - lastMonthlyIncome", () => {
 
     const result = await lastMonthlyIncome();
 
-    expect(result).toEqual({ last_monthly_income: 17552 });
+    expect(result).toEqual({ last_monthly_income: 13505 });
   });
 
   it("deve retornar somente a renda do último mês do usuário 2", async () => {
@@ -329,7 +329,7 @@ describe("Isolamento de dados - lastMonthlyIncome", () => {
 
     const result = await lastMonthlyIncome();
 
-    expect(result).toEqual({ last_monthly_income: 17505 });
+    expect(result).toEqual({ last_monthly_income: 17552 });
   });
 
   it("não deve retornar a renda do usuário 1 quando autenticado como usuário 2", async () => {
@@ -337,8 +337,8 @@ describe("Isolamento de dados - lastMonthlyIncome", () => {
 
     const result = await lastMonthlyIncome();
 
-    expect(result.last_monthly_income).not.toBe(17552);
-    expect(result.last_monthly_income).toBe(17505);
+    expect(result.last_monthly_income).not.toBe(13505);
+    expect(result.last_monthly_income).toBe(17552);
   });
 });
 
@@ -348,7 +348,7 @@ describe("Isolamento de dados - lastMonthlyExpense", () => {
 
     const result = await lastMonthlyExpense();
 
-    expect(result).toEqual({ last_monthly_expense: 3036.9 });
+    expect(result).toEqual({ last_monthly_expense: 3201 });
   });
 
   it("deve retornar somente a despesa do último mês do usuário 2", async () => {
@@ -356,7 +356,7 @@ describe("Isolamento de dados - lastMonthlyExpense", () => {
 
     const result = await lastMonthlyExpense();
 
-    expect(result).toEqual({ last_monthly_expense: 3057 });
+    expect(result).toEqual({ last_monthly_expense: 3227.5 });
   });
 
   it("não deve retornar a despesa do usuário 1 quando autenticado como usuário 2", async () => {
@@ -365,7 +365,7 @@ describe("Isolamento de dados - lastMonthlyExpense", () => {
     const result = await lastMonthlyExpense();
 
     expect(result.last_monthly_expense).not.toBe(3036.9);
-    expect(result.last_monthly_expense).toBe(3057);
+    expect(result.last_monthly_expense).toBe(3227.5);
   });
 });
 

@@ -85,9 +85,9 @@ describe("Isolamento de dados - getFilteredExpenseCategories", () => {
     const expense = result.categories[0];
     expect(expense).toEqual({
       category: "Housing",
-      count: 14,
-      percentage: 58.16,
-      total_amount: 11454.15,
+      count: 16,
+      percentage: 53,
+      total_amount: 13096.55,
     });
   });
 
@@ -99,9 +99,9 @@ describe("Isolamento de dados - getFilteredExpenseCategories", () => {
 
     expect(expense).toEqual({
       category: "Housing",
-      count: 15,
-      percentage: 53.25,
-      total_amount: 11494.05,
+      count: 17,
+      percentage: 53.28,
+      total_amount: 13140.45,
     });
   });
 
@@ -119,9 +119,9 @@ describe("Isolamento de dados - getFilteredExpenseCategories", () => {
 
     expect(result.categories[0]).toEqual({
       category: "Housing",
-      count: 15,
-      percentage: 53.25,
-      total_amount: 11494.05,
+      count: 17,
+      percentage: 53.28,
+      total_amount: 13140.45,
     });
   });
 
@@ -139,9 +139,9 @@ describe("Isolamento de dados - getFilteredExpenseCategories", () => {
 
     expect(result.categories[0]).toEqual({
       category: "Housing",
-      count: 14,
-      percentage: 58.16,
-      total_amount: 11454.15,
+      count: 16,
+      percentage: 53,
+      total_amount: 13096.55,
     });
   });
 });
@@ -155,8 +155,8 @@ describe("Isolamento de dados - getTopExpensesFiltered", () => {
     expect(result.top_expenses[0]).toEqual({
       category: "Housing",
       store: "Imobiliária Central",
-      frequency: 7,
-      total_amount: 10150,
+      frequency: 8,
+      total_amount: 11600,
     });
   });
 
@@ -168,8 +168,8 @@ describe("Isolamento de dados - getTopExpensesFiltered", () => {
     expect(result.top_expenses[0]).toEqual({
       category: "Housing",
       store: "Imobiliária Central",
-      total_amount: 10150,
-      frequency: 7,
+      total_amount: 11600,
+      frequency: 8,
     });
   });
 

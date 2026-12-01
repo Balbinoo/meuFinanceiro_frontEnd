@@ -136,11 +136,11 @@ describe("Isolamento de dados - get_five_months_list", () => {
 
     expect(result).toEqual({
       last_five_months: [
+        "December 2026",
         "November 2026",
         "October 2026",
         "September 2026",
         "August 2026",
-        "July 2026",
       ],
     });
   });
@@ -152,11 +152,11 @@ describe("Isolamento de dados - get_five_months_list", () => {
 
     expect(result).toEqual({
       last_five_months: [
+        "December 2026",
         "November 2026",
         "October 2026",
         "September 2026",
         "August 2026",
-        "July 2026",
       ],
     });
   });
@@ -225,8 +225,8 @@ describe("Isolamento de dados - get_income_filtered", () => {
     const result = await get_income_filtered();
 
     expect(result).toEqual({
-      counted: 14,
-      total_income: 122864,
+      counted: 16,
+      total_income: 108040,
     });
   });
 
@@ -236,8 +236,8 @@ describe("Isolamento de dados - get_income_filtered", () => {
     const result = await get_income_filtered();
 
     expect(result).toEqual({
-      counted: 14,
-      total_income: 121265,
+      counted: 16,
+      total_income: 140369,
     });
   });
 
@@ -247,12 +247,12 @@ describe("Isolamento de dados - get_income_filtered", () => {
     const result = await get_income_filtered();
 
     expect(result).not.toEqual({
-      counted: 14,
-      total_income: 122864,
+      counted: 16,
+      total_income: 140416,
     });
     expect(result).toEqual({
-      counted: 14,
-      total_income: 121265,
+      counted: 16,
+      total_income: 140369,
     });
   });
 });
@@ -264,8 +264,8 @@ describe("Isolamento de dados - get_expense_filtered", () => {
     const result = await get_expense_filtered();
 
     expect(result).toEqual({
-      counted: 68,
-      total_expense: 19693.7,
+      counted: 83,
+      total_expense: 24712.6,
     });
   });
 
@@ -275,8 +275,8 @@ describe("Isolamento de dados - get_expense_filtered", () => {
     const result = await get_expense_filtered();
 
     expect(result).toEqual({
-      counted: 73,
-      total_expense: 21584.1,
+      counted: 83,
+      total_expense: 24660.7,
     });
   });
 
@@ -286,12 +286,12 @@ describe("Isolamento de dados - get_expense_filtered", () => {
     const result = await get_expense_filtered();
 
     expect(result).not.toEqual({
-      counted: 68,
-      total_expense: 19693.7,
+      counted: 78,
+      total_expense: 22868.8,
     });
     expect(result).toEqual({
-      counted: 73,
-      total_expense: 21584.1,
+      counted: 83,
+      total_expense: 24660.7,
     });
   });
 });

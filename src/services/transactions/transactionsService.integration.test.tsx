@@ -52,7 +52,7 @@ describe("Integração - getAllTransactions", () => {
   it("deve retornar a quantidade correta de transações", async () => {
     const result = await getAllTransactions();
 
-    expect(result.count).toBe(82);
+    expect(result.count).toBe(99);
   });
 
   it("deve retornar somente receitas quando transaction_type for income", async () => {
@@ -264,11 +264,11 @@ describe("Integração - get_five_months_list", () => {
 
     expect(result).toEqual({
       last_five_months: [
+        "December 2026",
         "November 2026",
         "October 2026",
         "September 2026",
         "August 2026",
-        "July 2026",
       ],
     });
   });
@@ -333,8 +333,8 @@ describe("Integração - get_income_filtered", () => {
     const result = await get_income_filtered();
 
     expect(result).toEqual({
-      counted: 14,
-      total_income: 122864,
+      counted: 16,
+      total_income: 108040,
     });
   });
 
@@ -343,7 +343,7 @@ describe("Integração - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 2,
-      total_income: 17552,
+      total_income: 13505,
     });
   });
 
@@ -355,7 +355,7 @@ describe("Integração - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 4,
-      total_income: 35104,
+      total_income: 27010,
     });
   });
 
@@ -363,8 +363,8 @@ describe("Integração - get_income_filtered", () => {
     const result = await get_income_filtered([]);
 
     expect(result).toEqual({
-      counted: 14,
-      total_income: 122864,
+      counted: 16,
+      total_income: 108040,
     });
   });
 
@@ -395,8 +395,8 @@ describe("Integração - get_expense_filtered", () => {
     const result = await get_expense_filtered();
 
     expect(result).toEqual({
-      counted: 68,
-      total_expense: 19693.7,
+      counted: 83,
+      total_expense: 24712.6,
     });
   });
 
@@ -404,8 +404,8 @@ describe("Integração - get_expense_filtered", () => {
     const result = await get_expense_filtered(["September 2026"]);
 
     expect(result).toEqual({
-      counted: 12,
-      total_expense: 3164.9,
+      counted: 13,
+      total_expense: 3585.4,
     });
   });
 
@@ -416,8 +416,8 @@ describe("Integração - get_expense_filtered", () => {
     ]);
 
     expect(result).toEqual({
-      counted: 22,
-      total_expense: 6201.8,
+      counted: 23,
+      total_expense: 6622.3,
     });
   });
 
@@ -425,8 +425,8 @@ describe("Integração - get_expense_filtered", () => {
     const result = await get_expense_filtered([]);
 
     expect(result).toEqual({
-      counted: 68,
-      total_expense: 19693.7,
+      counted: 83,
+      total_expense: 24712.6,
     });
   });
 
