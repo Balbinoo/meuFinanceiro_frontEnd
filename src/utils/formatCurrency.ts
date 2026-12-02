@@ -4,3 +4,15 @@ export function formatCurrency(value: number | string): string {
     currency: "BRL",
   });
 }
+
+export const formatAmount = (
+  amount: string,
+  transactionType: "income" | "expense",
+) => {
+  const formattedAmount = Number(amount).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+
+  return `${transactionType === "income" ? "+" : "-"}${formattedAmount}`;
+};

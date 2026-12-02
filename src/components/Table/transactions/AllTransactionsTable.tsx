@@ -3,26 +3,12 @@ import { Group, Text, Table, Checkbox, Stack, Badge } from "@mantine/core";
 
 import type { Transaction } from "../../../types/transactions/transactionsType";
 import { getCategoryIcon } from "../../../utils/categories";
+import { formatDate } from "../../../utils/date";
+import { formatAmount } from "../../../utils/formatCurrency";
 
 interface AllTransactionsTableProps {
   data: Transaction[];
 }
-
-const formatAmount = (
-  amount: string,
-  transactionType: "income" | "expense",
-) => {
-  const formattedAmount = Number(amount).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-
-  return `${transactionType === "income" ? "+" : "-"}${formattedAmount}`;
-};
-
-const formatDate = (date: string) => {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("pt-BR");
-};
 
 const AllTransactionsTable = ({ data }: AllTransactionsTableProps) => {
   const [selectedRows, setSelectedRows] = useState<string[]>([]);

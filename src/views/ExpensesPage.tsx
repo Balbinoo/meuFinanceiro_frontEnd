@@ -8,14 +8,69 @@ import {
   SimpleGrid,
   Divider,
   Progress,
+  Select,
 } from "@mantine/core";
 import { Page } from "../layout/Page";
 import { CalendarDays, Plus, Sparkles } from "lucide-react";
-import TableChart4 from "../components/Table/TableChart4";
 import { IconHistory, IconInfoCircle, IconRepeat } from "@tabler/icons-react";
 import TableChart5 from "../components/Table/TableChart5";
+import { useState, useEffect } from "react";
+import {
+  get_expected_fixed_expense,
+  get_expected_month_expense,
+  get_expected_variable_expense,
+  get_fixed_expenses,
+} from "../services/expense/expenseService";
+import { formatCurrency } from "../utils/formatCurrency";
+import type { fixedExpenses } from "../types/expense/expenseType";
+import ExpensesTable from "../components/Table/expense/ExpensesTable";
+import { get_five_months_list } from "../services/transactions/transactionsService";
 
 const ExpensesPage = () => {
+  const [loading, setLoading] = useState(true);
+  const [monthsList, setMonthsList] = useState<string[]>([]);
+  const [monthExpenses, setMonthExpenses] = useState(0);
+  const [fixedExpenses, setFixedExpenses] = useState(0);
+  const [variableExpenses, setVariableExpenses] = useState(0);
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(
+    "December 2026",
+  );
+  const [fixedExpensesData, setFixedExpensesData] = useState<fixedExpenses>();
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+
+      try {
+        const [month, fixed, variable, expensesList, monthNames] =
+          await Promise.all([
+            get_expected_month_expense(),
+            get_expected_fixed_expense(),
+            get_expected_variable_expense(),
+            get_fixed_expenses(selectedPeriod),
+            get_five_months_list(),
+          ]);
+        setMonthExpenses(month.expected_month_expense);
+        setFixedExpenses(fixed.expected_fixed_expense);
+        setVariableExpenses(variable.expected_variable_expense);
+        setFixedExpensesData(expensesList);
+        setMonthsList(monthNames.last_five_months);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [selectedPeriod]);
+
+  useEffect(() => {
+    console.log("month", monthExpenses);
+    console.log("fixed", fixedExpenses);
+    console.log("variable", variableExpenses);
+    console.log("fixedExpenses", fixedExpensesData);
+  }, [monthExpenses, fixedExpenses, variableExpenses]);
+
   return (
     <Page>
       <Stack gap="xl" maw={1100} mx="auto">
@@ -28,14 +83,6 @@ const ExpensesPage = () => {
 
           {/* Right side */}
           <Group gap="sm">
-            <Button
-              variant="default"
-              size="sm"
-              leftSection={<CalendarDays size={14} />}
-            >
-              October 2026
-            </Button>
-
             <Button size="sm" bg="#20765B" leftSection={<Plus size={14} />}>
               Add recurring bill
             </Button>
@@ -49,7 +96,7 @@ const ExpensesPage = () => {
                 Expected this month
               </Text>
               <Title c={"white"} order={2} mt="sm">
-                R$ 3,940.00
+                {formatCurrency(monthExpenses)}
               </Title>
               <Text c={"white"} size="xs" mt="md">
                 R$3,240 spent - R$700 still expected
@@ -63,7 +110,7 @@ const ExpensesPage = () => {
                 Fixed recurring expenses
               </Text>
               <Title order={2} mt="sm">
-                R$ 1,940.00
+                {formatCurrency(fixedExpenses)}
               </Title>
               <Text c={"dimmed"} size="xs" mt="md">
                 4 monthly bills - R$130 left to pay
@@ -77,7 +124,7 @@ const ExpensesPage = () => {
                 Estimated variable spending
               </Text>
               <Title order={2} mt="sm">
-                R$ 2,000.00
+                {formatCurrency(variableExpenses)}
               </Title>
               <Text c={"dimmed"} size="xs" mt="md">
                 5 categories - based on July-September records
@@ -106,13 +153,19 @@ const ExpensesPage = () => {
 
               {/* Right side */}
               <Group gap="sm">
-                <Text size="xs" c={"#20765B"}>
-                  Manage bills ➚
-                </Text>
+                <Select
+                  size="xs"
+                  w={160}
+                  placeholder="Select month"
+                  leftSection={<CalendarDays size={14} />}
+                  value={selectedPeriod}
+                  onChange={setSelectedPeriod}
+                  data={monthsList}
+                />
               </Group>
             </Group>
 
-            <TableChart4 />
+            <ExpensesTable data={fixedExpensesData?.fixed_expenses ?? []} />
 
             <Divider />
             <Group mt="15" gap="sm" align="center">
