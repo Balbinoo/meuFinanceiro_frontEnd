@@ -13,18 +13,23 @@ import {
 import { Page } from "../layout/Page";
 import { CalendarDays, Plus, Sparkles } from "lucide-react";
 import { IconHistory, IconInfoCircle, IconRepeat } from "@tabler/icons-react";
-import TableChart5 from "../components/Table/TableChart5";
 import { useState, useEffect } from "react";
 import {
   get_expected_fixed_expense,
   get_expected_month_expense,
   get_expected_variable_expense,
   get_fixed_expenses,
+  get_expenses_by_category,
 } from "../services/expense/expenseService";
 import { formatCurrency } from "../utils/formatCurrency";
-import type { fixedExpenses } from "../types/expense/expenseType";
-import ExpensesTable from "../components/Table/expense/ExpensesTable";
+import type {
+  fixedExpensesResponse,
+  ExpenseByCategoryResponse,
+} from "../types/expense/expenseType";
+import FixedExpensesTable from "../components/Table/expense/FixedExpensesTable";
+
 import { get_five_months_list } from "../services/transactions/transactionsService";
+import ExpensesByCategoryTable from "../components/Table/expense/ExpensesByCategoryTable";
 
 const ExpensesPage = () => {
   const [loading, setLoading] = useState(true);
@@ -32,28 +37,40 @@ const ExpensesPage = () => {
   const [monthExpenses, setMonthExpenses] = useState(0);
   const [fixedExpenses, setFixedExpenses] = useState(0);
   const [variableExpenses, setVariableExpenses] = useState(0);
-  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(
-    "December 2026",
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(() =>
+    new Date().toLocaleString("en-US", { month: "long", year: "numeric" }),
   );
-  const [fixedExpensesData, setFixedExpensesData] = useState<fixedExpenses>();
+  const [fixedExpensesData, setFixedExpensesData] =
+    useState<fixedExpensesResponse>();
+  const [variableExpensesData, setVariableExpensesData] =
+    useState<ExpenseByCategoryResponse>();
+
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
 
       try {
-        const [month, fixed, variable, expensesList, monthNames] =
-          await Promise.all([
-            get_expected_month_expense(),
-            get_expected_fixed_expense(),
-            get_expected_variable_expense(),
-            get_fixed_expenses(selectedPeriod),
-            get_five_months_list(),
-          ]);
+        const [
+          month,
+          fixed,
+          variable,
+          fixedExpensesList,
+          monthNames,
+          variableExpensesList,
+        ] = await Promise.all([
+          get_expected_month_expense(),
+          get_expected_fixed_expense(),
+          get_expected_variable_expense(),
+          get_fixed_expenses(selectedPeriod),
+          get_five_months_list(),
+          get_expenses_by_category(),
+        ]);
         setMonthExpenses(month.expected_month_expense);
         setFixedExpenses(fixed.expected_fixed_expense);
         setVariableExpenses(variable.expected_variable_expense);
-        setFixedExpensesData(expensesList);
+        setFixedExpensesData(fixedExpensesList);
         setMonthsList(monthNames.last_five_months);
+        setVariableExpensesData(variableExpensesList);
       } catch (error) {
         console.error("Error fetching filter data:", error);
       } finally {
@@ -69,7 +86,8 @@ const ExpensesPage = () => {
     console.log("fixed", fixedExpenses);
     console.log("variable", variableExpenses);
     console.log("fixedExpenses", fixedExpensesData);
-  }, [monthExpenses, fixedExpenses, variableExpenses]);
+    console.log("variableExpenses", variableExpensesData);
+  }, [monthExpenses, fixedExpenses, variableExpenses, variableExpensesData]);
 
   return (
     <Page>
@@ -165,7 +183,9 @@ const ExpensesPage = () => {
               </Group>
             </Group>
 
-            <ExpensesTable data={fixedExpensesData?.fixed_expenses ?? []} />
+            <FixedExpensesTable
+              data={fixedExpensesData?.fixed_expenses ?? []}
+            />
 
             <Divider />
             <Group mt="15" gap="sm" align="center">
@@ -268,7 +288,7 @@ const ExpensesPage = () => {
             {/* Left side */}
             <Stack gap={4} align="flex-start">
               <Title size={"md"} order={1}>
-                Variable spending estimates
+                Expenses by category
               </Title>
 
               <Group gap={4} align="center" wrap="nowrap">
@@ -282,12 +302,15 @@ const ExpensesPage = () => {
             <Group gap="sm">
               <IconHistory color="gray" size={14} />
               <Text size="xs" c={"dimmed"}>
-                Last 3 complete months ➚
+                Last 5 complete months ➚
               </Text>
             </Group>
           </Group>
 
-          <TableChart5 />
+          {variableExpensesData && (
+            <ExpensesByCategoryTable data={variableExpensesData} />
+          )}
+
           <Divider />
 
           <Group

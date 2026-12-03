@@ -1,12 +1,12 @@
-export interface ExpectedMonthExpense {
+export interface ExpectedMonthExpenseResponse {
   expected_month_expense: number;
 }
 
-export interface ExpectedFixedExpense {
+export interface ExpectedFixedExpenseResponse {
   expected_fixed_expense: number;
 }
 
-export interface ExpectedVariableExpense {
+export interface ExpectedVariableExpenseResponse {
   expected_variable_expense: number;
 }
 
@@ -20,6 +20,19 @@ export interface expenses {
   account_name: string;
 }
 
-export interface fixedExpenses {
+export interface fixedExpensesResponse {
   fixed_expenses: expenses[];
+}
+
+export interface ExpenseByCategoryResponse {
+  months: {
+    key: string;
+    label: string;
+  }[];
+
+  variable_expenses: {
+    [category: string]: {
+      [month: string]: number;
+    };
+  };
 }

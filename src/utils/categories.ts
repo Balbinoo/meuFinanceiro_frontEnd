@@ -32,3 +32,37 @@ export const getCategoryIcon = (category: string) => {
 
   return createElement(IconBriefcase, { size: 18 });
 };
+
+export const categoryInfo: Record<
+  string,
+  { label: string; description: string }
+> = {
+  Food: {
+    label: "Food & groceries",
+    description: "Groceries, cafés & dining",
+  },
+  Health: {
+    label: "Health",
+    description: "Medicines & healthcare",
+  },
+  Entertainment: {
+    label: "Entertainment",
+    description: "Subscriptions & leisure",
+  },
+  Shopping: {
+    label: "Shopping",
+    description: "Purchases & accessories",
+  },
+  Transport: {
+    label: "Transport",
+    description: "Fuel, transit & rides",
+  },
+  Education: {
+    label: "Education",
+    description: "Courses & learning",
+  },
+  Housing: {
+    label: "Housing",
+    description: "Home-related expenses",
+  },
+};

@@ -1,14 +1,15 @@
 import type {
-  ExpectedMonthExpense,
-  ExpectedFixedExpense,
-  ExpectedVariableExpense,
-  fixedExpenses,
+  ExpectedMonthExpenseResponse,
+  ExpectedFixedExpenseResponse,
+  ExpectedVariableExpenseResponse,
+  fixedExpensesResponse,
+  ExpenseByCategoryResponse,
 } from "../../types/expense/expenseType";
 import api from "../api";
 
 export const get_expected_month_expense =
-  async (): Promise<ExpectedMonthExpense> => {
-    const response = await api.get<ExpectedMonthExpense>(
+  async (): Promise<ExpectedMonthExpenseResponse> => {
+    const response = await api.get<ExpectedMonthExpenseResponse>(
       `/api/expenses_page/expected_expenses/`,
     );
 
@@ -16,8 +17,8 @@ export const get_expected_month_expense =
   };
 
 export const get_expected_fixed_expense =
-  async (): Promise<ExpectedFixedExpense> => {
-    const response = await api.get<ExpectedFixedExpense>(
+  async (): Promise<ExpectedFixedExpenseResponse> => {
+    const response = await api.get<ExpectedFixedExpenseResponse>(
       `/api/expenses_page/expected_fixed/`,
     );
 
@@ -25,8 +26,8 @@ export const get_expected_fixed_expense =
   };
 
 export const get_expected_variable_expense =
-  async (): Promise<ExpectedVariableExpense> => {
-    const response = await api.get<ExpectedVariableExpense>(
+  async (): Promise<ExpectedVariableExpenseResponse> => {
+    const response = await api.get<ExpectedVariableExpenseResponse>(
       `/api/expenses_page/expected_variable/`,
     );
 
@@ -35,8 +36,8 @@ export const get_expected_variable_expense =
 
 export const get_fixed_expenses = async (
   period?: string | null,
-): Promise<fixedExpenses> => {
-  const response = await api.get<fixedExpenses>(
+): Promise<fixedExpensesResponse> => {
+  const response = await api.get<fixedExpensesResponse>(
     `/api/expenses_page/fixed_expenses/`,
     {
       params: {
@@ -47,3 +48,12 @@ export const get_fixed_expenses = async (
 
   return response.data;
 };
+
+export const get_expenses_by_category =
+  async (): Promise<ExpenseByCategoryResponse> => {
+    const response = await api.get<ExpenseByCategoryResponse>(
+      `/api/expenses_page/expenses_by_category/`,
+    );
+
+    return response.data;
+  };
