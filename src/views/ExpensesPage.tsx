@@ -7,11 +7,10 @@ import {
   Card,
   SimpleGrid,
   Divider,
-  Progress,
   Select,
 } from "@mantine/core";
 import { Page } from "../layout/Page";
-import { CalendarDays, Plus, Sparkles } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 import { IconHistory, IconInfoCircle, IconRepeat } from "@tabler/icons-react";
 import { useState, useEffect } from "react";
 import {
@@ -20,16 +19,19 @@ import {
   get_expected_variable_expense,
   get_fixed_expenses,
   get_expenses_by_category,
+  get_variable_expenses,
 } from "../services/expense/expenseService";
 import { formatCurrency } from "../utils/formatCurrency";
 import type {
-  fixedExpensesResponse,
+  FixedExpensesResponse,
   ExpenseByCategoryResponse,
+  VariableExpensesChartResponse,
 } from "../types/expense/expenseType";
 import FixedExpensesTable from "../components/Table/expense/FixedExpensesTable";
 
 import { get_five_months_list } from "../services/transactions/transactionsService";
 import ExpensesByCategoryTable from "../components/Table/expense/ExpensesByCategoryTable";
+import BarVariableExpenseChart from "../components/Graphs/expense/BarVariableExpenseChart";
 
 const ExpensesPage = () => {
   const [loading, setLoading] = useState(true);
@@ -37,13 +39,14 @@ const ExpensesPage = () => {
   const [monthExpenses, setMonthExpenses] = useState(0);
   const [fixedExpenses, setFixedExpenses] = useState(0);
   const [variableExpenses, setVariableExpenses] = useState(0);
+  const [barExpensesData, setBarExpensesData] =
+    useState<VariableExpensesChartResponse>();
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(() =>
     new Date().toLocaleString("en-US", { month: "long", year: "numeric" }),
   );
   const [fixedExpensesData, setFixedExpensesData] =
-    useState<fixedExpensesResponse>();
-  const [variableExpensesData, setVariableExpensesData] =
-    useState<ExpenseByCategoryResponse>();
+    useState<FixedExpensesResponse>();
+  const [expensesData, setExpensesData] = useState<ExpenseByCategoryResponse>();
 
   useEffect(() => {
     async function fetchData() {
@@ -56,7 +59,8 @@ const ExpensesPage = () => {
           variable,
           fixedExpensesList,
           monthNames,
-          variableExpensesList,
+          expensesList,
+          variableBarExpensesData,
         ] = await Promise.all([
           get_expected_month_expense(),
           get_expected_fixed_expense(),
@@ -64,13 +68,15 @@ const ExpensesPage = () => {
           get_fixed_expenses(selectedPeriod),
           get_five_months_list(),
           get_expenses_by_category(),
+          get_variable_expenses(),
         ]);
         setMonthExpenses(month.expected_month_expense);
         setFixedExpenses(fixed.expected_fixed_expense);
         setVariableExpenses(variable.expected_variable_expense);
         setFixedExpensesData(fixedExpensesList);
         setMonthsList(monthNames.last_five_months);
-        setVariableExpensesData(variableExpensesList);
+        setExpensesData(expensesList);
+        setBarExpensesData(variableBarExpensesData);
       } catch (error) {
         console.error("Error fetching filter data:", error);
       } finally {
@@ -86,8 +92,16 @@ const ExpensesPage = () => {
     console.log("fixed", fixedExpenses);
     console.log("variable", variableExpenses);
     console.log("fixedExpenses", fixedExpensesData);
-    console.log("variableExpenses", variableExpensesData);
-  }, [monthExpenses, fixedExpenses, variableExpenses, variableExpensesData]);
+    console.log("variableExpenses", expensesData);
+  }, [monthExpenses, fixedExpenses, variableExpenses, expensesData]);
+
+  const average = barExpensesData?.months.length
+    ? barExpensesData.months.reduce((total, month) => {
+        return total + month.total;
+      }, 0) / barExpensesData.months.length
+    : 0;
+
+  const listMonths = barExpensesData?.months.map(({ month }) => month) ?? [];
 
   return (
     <Page>
@@ -161,7 +175,11 @@ const ExpensesPage = () => {
             <Group justify="space-between" align="center" w="100%">
               {/* Left side */}
               <Stack gap={4} align="flex-start">
-                <Title size={"md"} order={1}>
+                <Title
+                  size={"md"}
+                  order={1}
+                  style={{ fontFamily: "Inter, sans-serif" }}
+                >
                   Fixed recurring expenses
                 </Title>
                 <Text size="xs" c={"dimmed"}>
@@ -201,85 +219,41 @@ const ExpensesPage = () => {
             padding="lg"
             style={{ gridColumn: "span 5" }}
           >
-            <Group justify="space-between" align="center" w="100%">
-              <Title size={"md"} order={1}>
-                Your month ahead
+            <Stack gap={4} align="flex-start">
+              <Title
+                size={"md"}
+                order={1}
+                style={{ fontFamily: "Inter, sans-serif" }}
+              >
+                Variable spending
               </Title>
               <Text size="xs" c={"dimmed"}>
-                Oct 1-31
+                Recent monthly totals, excluding recurring payments
               </Text>
-            </Group>
+            </Stack>
 
-            <Group mt={25} justify="space-between" align="center">
-              <Text size={"xs"}>Expected / monthly budget</Text>
-              <Text size="xs" c={"dimmed"}>
-                +R$3,940.00/R$4,000
-              </Text>
-            </Group>
-            <Progress
-              color="#20765B"
-              mt={10}
-              radius={"lg"}
-              size="md"
-              value={(3940 / (700 + 3240)) * 100}
-            />
-            <Group mt={10} justify="space-between" align="center">
-              <Text c="#20765B" size={"xs"}>
-                Spent R$3,240
-              </Text>
-              <Text size="xs" c={"dimmed"}>
-                Remaining R$700
-              </Text>
-            </Group>
+            {barExpensesData && (
+              <BarVariableExpenseChart data={barExpensesData} />
+            )}
 
-            <Divider mt={10} />
+            <Divider />
 
-            <Group mt={10} justify="space-between" align="center">
-              <Text c={"dimmed"} size="xs">
-                Unpaid recurring bills
-              </Text>
-              <Text size="xs">R$130.00</Text>
-            </Group>
-            <Group mt={10} justify="space-between" align="center">
-              <Text c={"dimmed"} size="xs">
-                Variable spending still expected
-              </Text>
-              <Text size="xs">R$570.00</Text>
-            </Group>
-            <Divider mt={10} />
-
-            <Group
-              mt={15}
-              justify="flex-start"
-              align="center"
-              gap="sm"
-              wrap="nowrap"
-            >
+            <Stack mt={"xs"} gap={4} align="flex-start">
+              <Title
+                size={"sm"}
+                order={1}
+                style={{ fontFamily: "Inter, sans-serif" }}
+              >
+                {formatCurrency(average)} average per full month
+              </Title>
               <Text
-                bg="#EAF3ED"
                 size="xs"
                 c="dimmed"
-                style={{ borderRadius: 10, padding: "8px 10px" }}
+                style={{ fontFamily: "Inter, sans-serif" }}
               >
-                <Group gap="sm" align="center" w="100%">
-                  <Sparkles
-                    size={16}
-                    color="green"
-                    style={{ verticalAlign: "middle", marginRight: 8 }}
-                  />
-                  <Title c="#20765B" size={"xs"}>
-                    Within budget, with R$60 to spare
-                  </Title>
-                </Group>
-                At this pace, you could save R$2,860 of your R$6,800 monthly
-                income.
+                Months: {listMonths.join(", ")}
               </Text>
-            </Group>
-
-            <Text mt={15} size="xs" c={"dimmed"}>
-              Forecast includes paid bills and estimated spending through the
-              end of October
-            </Text>
+            </Stack>
           </Card>
         </SimpleGrid>
 
@@ -287,7 +261,11 @@ const ExpensesPage = () => {
           <Group justify="space-between" align="center" w="100%">
             {/* Left side */}
             <Stack gap={4} align="flex-start">
-              <Title size={"md"} order={1}>
+              <Title
+                size={"md"}
+                order={1}
+                style={{ fontFamily: "Inter, sans-serif" }}
+              >
                 Expenses by category
               </Title>
 
@@ -307,9 +285,7 @@ const ExpensesPage = () => {
             </Group>
           </Group>
 
-          {variableExpensesData && (
-            <ExpensesByCategoryTable data={variableExpensesData} />
-          )}
+          {expensesData && <ExpensesByCategoryTable data={expensesData} />}
 
           <Divider />
 

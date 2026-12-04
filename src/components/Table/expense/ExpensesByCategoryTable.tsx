@@ -8,7 +8,7 @@ interface ExpensesTableProps {
 }
 
 const ExpensesByCategoryTable = ({ data }: ExpensesTableProps) => {
-  if (!data || !data.months || !data.variable_expenses) {
+  if (!data || !data.months || !data.expenses) {
     return (
       <Text c="dimmed" size="sm">
         No expense data available.
@@ -16,7 +16,7 @@ const ExpensesByCategoryTable = ({ data }: ExpensesTableProps) => {
     );
   }
 
-  const categories = Object.entries(data.variable_expenses);
+  const categories = Object.entries(data.expenses);
 
   // Calcula o total de todas as categorias para cada mês.
   const monthlyTotals = data.months.map((month) => {

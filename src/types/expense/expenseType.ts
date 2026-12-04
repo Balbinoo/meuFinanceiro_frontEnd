@@ -20,7 +20,7 @@ export interface expenses {
   account_name: string;
 }
 
-export interface fixedExpensesResponse {
+export interface FixedExpensesResponse {
   fixed_expenses: expenses[];
 }
 
@@ -30,9 +30,17 @@ export interface ExpenseByCategoryResponse {
     label: string;
   }[];
 
-  variable_expenses: {
+  expenses: {
     [category: string]: {
       [month: string]: number;
     };
   };
+}
+
+export interface VariableExpensesChartResponse {
+  months: {
+    month: string;
+    year: number;
+    total: number;
+  }[];
 }

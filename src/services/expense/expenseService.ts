@@ -2,8 +2,9 @@ import type {
   ExpectedMonthExpenseResponse,
   ExpectedFixedExpenseResponse,
   ExpectedVariableExpenseResponse,
-  fixedExpensesResponse,
+  FixedExpensesResponse,
   ExpenseByCategoryResponse,
+  VariableExpensesChartResponse,
 } from "../../types/expense/expenseType";
 import api from "../api";
 
@@ -36,8 +37,8 @@ export const get_expected_variable_expense =
 
 export const get_fixed_expenses = async (
   period?: string | null,
-): Promise<fixedExpensesResponse> => {
-  const response = await api.get<fixedExpensesResponse>(
+): Promise<FixedExpensesResponse> => {
+  const response = await api.get<FixedExpensesResponse>(
     `/api/expenses_page/fixed_expenses/`,
     {
       params: {
@@ -55,5 +56,13 @@ export const get_expenses_by_category =
       `/api/expenses_page/expenses_by_category/`,
     );
 
+    return response.data;
+  };
+
+export const get_variable_expenses =
+  async (): Promise<VariableExpensesChartResponse> => {
+    const response = await api.get<VariableExpensesChartResponse>(
+      `/api/expenses_page/variable_expenses/`,
+    );
     return response.data;
   };
