@@ -11,10 +11,11 @@ import {
   SimpleGrid,
   Divider,
   Progress,
+  Select,
+  Box,
 } from "@mantine/core";
 import TableChart6 from "../components/Table/TableChart6";
-import TableChart7 from "../components/Table/TableChart7";
-import TableChart8 from "../components/Table/TableChart8";
+import TableChart9 from "../components/Table/TableChart9";
 
 const IncomePage = () => {
   return (
@@ -25,7 +26,7 @@ const IncomePage = () => {
           <Stack gap={4} align="flex-start">
             <Title order={1}>Income</Title>
             <Text>
-              What you earn today. What your money could earn tomorrow.
+              Review money received and see how your investments are organized.
             </Text>
           </Stack>
 
@@ -49,7 +50,7 @@ const IncomePage = () => {
           <Card withBorder radius={"md"} padding="lg" bg={"#184F40"}>
             <Stack align="flex-start" gap={0}>
               <Text c={"white"} size="sm">
-                Work income this month
+                expected income this month
               </Text>
               <Title c={"white"} order={2} mt="sm">
                 R$ 6,800.00
@@ -63,13 +64,13 @@ const IncomePage = () => {
           <Card withBorder radius={"md"} padding="lg">
             <Stack align="flex-start" gap={0}>
               <Text c={"dimmed"} size="sm">
-                Investment income this month
+                Fixed recurring incomes
               </Text>
               <Title order={2} mt="sm">
-                R$ 240.00
+                R$ 6000.00
               </Title>
               <Text c={"dimmed"} size="xs" mt="md">
-                Dividends + intereset . held in brokerages
+                your work income salary
               </Text>
             </Stack>
           </Card>
@@ -77,95 +78,359 @@ const IncomePage = () => {
           <Card withBorder radius={"md"} padding="lg">
             <Stack align="flex-start" gap={0}>
               <Text c={"dimmed"} size="sm">
-                Invested balance
+                Estimated variable income
               </Text>
               <Title order={2} mt="sm">
-                R$ 60,000.00
+                R$ 800
               </Title>
               <Text c={"dimmed"} size="xs" mt="md">
-                Across 3 brokerages as of Oct 23
+                income from different sources
               </Text>
             </Stack>
           </Card>
         </SimpleGrid>
 
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <Card withBorder radius={"md"} padding="lg">
+        <Group justify="space-between" align="center" w={"100%"}>
+          <Stack gap={4} align="flex-start">
+            <Title order={2}>Income Records</Title>
+            <Text>
+              Money received, organized by origin category and account.
+            </Text>
+          </Stack>
+          <Badge c={"#20765B"} bg={"#EAF3ED"} size="md" radius={"xs"}>
+            Oct 1–23, 2026
+          </Badge>
+        </Group>
+
+        <SimpleGrid cols={12}>
+          <Card
+            withBorder
+            radius={"md"}
+            padding="lg"
+            style={{ gridColumn: "span 8" }}
+          >
             <Group justify="space-between" align="center" w="100%">
               {/* Left side */}
               <Stack gap={4} align="flex-start">
                 <Title size={"md"} order={1}>
-                  Employment
+                  Income Ledger
                 </Title>
                 <Text size="xs" c={"dimmed"}>
-                  Money received - October 1-23, 2026
+                  One row per income record.
                 </Text>
               </Stack>
 
               {/* Right side */}
               <Group gap="sm">
-                <Badge c={"#20765B"} bg={"#EAF3ED"} color="">
+                <Badge c={"#20765B"} bg={"#EAF3ED"}>
                   2 payments
                 </Badge>
               </Group>
             </Group>
 
-            <TableChart6 />
-            <Divider mt={15} />
-            <Text mt={15} size="xs" c={"dimmed"} ta="left">
-              Deposited to Everyday checking **4821
-            </Text>
+            <Stack mt={10} gap="sm">
+              <Group gap="xs" justify="flex-start">
+                <Select size="xs" w={120} placeholder="All accounts" />
+                <Select size="xs" w={120} placeholder="All categories" />
+                <Select size="xs" w={135} placeholder="Fixed and variable" />
+              </Group>
+              <TableChart6 />
+            </Stack>
+
+            <Divider mt={"xs"} />
+            <Group justify="space-between" align="center" w="100%">
+              <Text mt={15} size="xs" c={"dimmed"} ta="left">
+                2 income records
+              </Text>
+              <Text fw={600} mt={15} size="xs" ta="left" c={"#20765B"}>
+                Total received +$6,800.00
+              </Text>
+            </Group>
           </Card>
 
-          <Card withBorder radius={"md"} padding="lg">
+          <Card
+            withBorder
+            radius={"md"}
+            padding="lg"
+            style={{ gridColumn: "span 4" }}
+            bg={"#184F40"}
+          >
+            <Stack align="flex-start" gap={"md"}>
+              <Text size="md" c={"white"}>
+                Income received
+              </Text>
+              <Title c={"white"} order={2}>
+                $6,800.00
+              </Title>
+            </Stack>
+            <Progress.Root mt={"md"} radius="lg" size="md" w="100%">
+              <Progress.Section value={(5000 / 6000) * 100} color="#D8ECE1" />
+
+              <Progress.Section value={(1000 / 6000) * 100} color="#D3C29B" />
+            </Progress.Root>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#D8ECE1",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text c={"white"}>Fixed</Text>
+              </Group>
+              <Text c={"white"}>$5800</Text>
+            </Group>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#D3C29B",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text c={"white"}> Variable </Text>
+              </Group>
+
+              <Text c={"white"}> $1000</Text>
+            </Group>
+
+            <Text mt={"md"} size="xs" c={"white"}>
+              Salary and freelance in everyday checking
+            </Text>
+          </Card>
+        </SimpleGrid>
+
+        <Group justify="space-between" align="center" w={"100%"}>
+          <Stack gap={4} align="flex-start">
+            <Title order={2}>Investments</Title>
+            <Text>
+              Holdings by name, investment type and account, separate from money
+              received.
+            </Text>
+          </Stack>
+          <Badge c={"#20765B"} bg={"#EAF3ED"} size="md" radius={"xs"}>
+            Oct 1–23, 2026
+          </Badge>
+        </Group>
+
+        <SimpleGrid cols={12}>
+          <Card
+            withBorder
+            radius={"md"}
+            padding="lg"
+            style={{ gridColumn: "span 8" }}
+          >
             <Group justify="space-between" align="center" w="100%">
               {/* Left side */}
               <Stack gap={4} align="flex-start">
                 <Title size={"md"} order={1}>
-                  Dividends & Interest
+                  Holdings
                 </Title>
                 <Text size="xs" c={"dimmed"}>
-                  Earned in brokerages - October 1-23, 2026
+                  Illustrative holdings detail for the three brokerage accounts.
                 </Text>
               </Stack>
 
               {/* Right side */}
               <Group gap="sm">
-                <Badge c={"#20765B"} bg={"#EAF3ED"} color="">
-                  Not capital gains
+                <Badge c={"#20765B"} bg={"#EAF3ED"}>
+                  2 payments
                 </Badge>
               </Group>
             </Group>
-            <TableChart7 />
-            <Divider mt={15} />
-            <Text mt={15} size="xs" ta={"left"} c={"dimmed"}>
-              Retained or reinvested; not included in checking's R$6,800 money
-              in
+
+            <Stack mt={10} gap="sm">
+              <Group gap="xs" justify="flex-start">
+                <Select size="xs" w={120} placeholder="All accounts" />
+                <Select size="xs" w={120} placeholder="All investment types" />
+              </Group>
+              <TableChart9 />
+            </Stack>
+
+            <Divider mt={"xs"} />
+            <Group justify="space-between" align="center" w="100%">
+              <Text mt={15} size="xs" c={"dimmed"} ta="left">
+                6 holdins - 3 accounts
+              </Text>
+              <Text fw={600} mt={15} size="xs" ta="left" c={"#20765B"}>
+                Total invested $60,000.00
+              </Text>
+            </Group>
+          </Card>
+
+          <Card
+            withBorder
+            radius={"md"}
+            padding="lg"
+            style={{ gridColumn: "span 4" }}
+          >
+            <Stack align="flex-start" gap={"md"}>
+              <Text size="md">Total invested</Text>
+              <Title order={2}>$60,000.00</Title>
+            </Stack>
+            <Divider mt={"md"} mb={"md"} />
+
+            <Stack align="flex-start">
+              <Title fw={600} order={6}>
+                by investment type
+              </Title>
+            </Stack>
+
+            <Progress.Root mt={"md"} radius="lg" size="md" w="100%">
+              <Progress.Section value={(30000 / 60000) * 100} color="#20765B" />
+              <Progress.Section value={(22000 / 60000) * 100} color="#85B39C" />
+              <Progress.Section value={(8000 / 60000) * 100} color="#D3C29B" />
+            </Progress.Root>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#20765B",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text size="xs" fw={300}>
+                  Variable income
+                </Text>
+              </Group>
+              <Text size="xs" fw={350}>
+                $30000
+              </Text>
+            </Group>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#85B39C",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text size="xs" fw={300}>
+                  Funds
+                </Text>
+              </Group>
+              <Text size="xs" fw={350}>
+                $22000
+              </Text>
+            </Group>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#D3C29B",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text size="xs" fw={300}>
+                  Fixed income
+                </Text>
+              </Group>
+
+              <Text size="xs" fw={350}>
+                $8000
+              </Text>
+            </Group>
+
+            <Divider mt={"md"} mb={"md"} />
+
+            <Stack align="flex-start">
+              <Title fw={600} order={6}>
+                by account
+              </Title>
+            </Stack>
+
+            <Progress.Root mt={"md"} radius="lg" size="md" w="100%">
+              <Progress.Section value={(30000 / 60000) * 100} color="#20765B" />
+              <Progress.Section value={(22000 / 60000) * 100} color="#85B39C" />
+              <Progress.Section value={(8000 / 60000) * 100} color="#D3C29B" />
+            </Progress.Root>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#20765B",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text size="xs" fw={300}>
+                  Banco do Brasil
+                </Text>
+              </Group>
+              <Text size="xs" fw={350}>
+                $30000
+              </Text>
+            </Group>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#85B39C",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text size="xs" fw={300}>
+                  Caixa
+                </Text>
+              </Group>
+              <Text size="xs" fw={350}>
+                $22000
+              </Text>
+            </Group>
+
+            <Group mt={"md"} justify="space-between" align="center" w="100%">
+              <Group gap="md" align="center">
+                <Box
+                  w={10}
+                  h={10}
+                  style={{
+                    backgroundColor: "#D3C29B",
+                    borderRadius: 3,
+                    flexShrink: 0,
+                  }}
+                />
+                <Text size="xs" fw={300}>
+                  Rico
+                </Text>
+              </Group>
+
+              <Text size="xs" fw={350}>
+                $8000
+              </Text>
+            </Group>
+
+            <Text mt={"md"} size="xs">
+              Salary and freelance in everyday checking
             </Text>
           </Card>
         </SimpleGrid>
-        <Card withBorder radius={"md"} padding="lg">
-          <Group justify="space-between" align="center" w="100%">
-            {/* Left side */}
-            <Stack gap={4} align="flex-start">
-              <Title size={"md"} order={1}>
-                Where your money is invested
-              </Title>
-              <Text size="xs" c={"dimmed"}>
-                Brokerage assets are separate from your checking and savings
-                balances
-              </Text>
-            </Stack>
-
-            {/* Right side */}
-            <Group gap="sm">
-              <Text size="xs" c={"#20765B"}>
-                Manage brokerages ➚
-              </Text>
-            </Group>
-          </Group>
-          <TableChart8 />
-        </Card>
         <Group mt={30} justify="space-between" align="center">
           <Text c={"dimmed"} size="xs" mt="md">
             Your money, in perspective.
