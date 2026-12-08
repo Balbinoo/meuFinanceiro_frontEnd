@@ -22,7 +22,7 @@ const FixedExpensesTable = ({ data }: FixedExpensesTableProps) => {
     return (
       <Table.Tr key={`${element.category}-${element.name}-${index}`}>
         <Table.Td>
-          <Group gap="xs" align="center" wrap="nowrap">
+          <Group gap="sm" w="100%" align="center" wrap="nowrap">
             {getCategoryIcon(element.category)}
             <Stack gap={4}>
               <Text size="xs">{info.label}</Text>
@@ -43,16 +43,21 @@ const FixedExpensesTable = ({ data }: FixedExpensesTableProps) => {
             </Text>
           </Stack>
         </Table.Td>
-        <Table.Td>{formatDate(element.date)}</Table.Td>
-        <Table.Td>{formatCurrency(element.amount)}</Table.Td>
+        <Table.Td>
+          {<Text size="xs"> {formatDate(element.date)} </Text>}
+        </Table.Td>
+        <Table.Td>
+          <Text fw={600} size="xs">
+            {formatCurrency(element.amount)}
+          </Text>
+        </Table.Td>
       </Table.Tr>
     );
   });
 
   return (
     <Table
-      mt={"xs"}
-      horizontalSpacing="md"
+      horizontalSpacing="xs"
       verticalSpacing="sm"
       styles={{
         th: { textAlign: "left" },
@@ -60,30 +65,31 @@ const FixedExpensesTable = ({ data }: FixedExpensesTableProps) => {
       }}
     >
       <Table.Thead>
-        <Table.Tr>
-          <Table.Th>Category</Table.Th>
-          <Table.Th>Name</Table.Th>
-          <Table.Th>Date</Table.Th>
-          <Table.Th>Amount</Table.Th>
+        <Table.Tr bg={"#F3F5F0"}>
+          <Table.Th>
+            <Text fw={300} size="xs">
+              Category
+            </Text>
+          </Table.Th>
+          <Table.Th>
+            <Text fw={300} size="xs">
+              Name
+            </Text>
+          </Table.Th>
+          <Table.Th>
+            <Text fw={300} size="xs">
+              Date
+            </Text>
+          </Table.Th>
+          <Table.Th>
+            <Text fw={300} size="xs">
+              Amount
+            </Text>
+          </Table.Th>
         </Table.Tr>
       </Table.Thead>
 
-      <Table.Tbody>
-        {rows}
-
-        <Table.Tr>
-          <Table.Td colSpan={2}>
-            <Text size="sm" fw={700}>
-              Total fixed expending
-            </Text>
-          </Table.Td>
-          <Table.Td>
-            <Text size="sm" fw={700}>
-              {formatCurrency(total)}
-            </Text>
-          </Table.Td>
-        </Table.Tr>
-      </Table.Tbody>
+      <Table.Tbody>{rows}</Table.Tbody>
     </Table>
   );
 };

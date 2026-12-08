@@ -483,7 +483,7 @@ const EconomyPage = () => {
         <Group mt={20} justify="space-between" align="center" w="100%">
           {/* Left side */}
           <Stack gap={4} align="flex-start">
-            <Title size={"lg"} order={1}>
+            <Title size={"lg"} order={2}>
               {selectedAccount || "All"} Account Transactions
             </Title>
             <Text size="xs">

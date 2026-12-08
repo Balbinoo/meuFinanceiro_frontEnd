@@ -42,10 +42,12 @@ export default function GoalProgressList({ goals }: GoalProgressListProps) {
               </Group>
 
               <Stack gap={0} style={{ flex: 1 }}>
-                <Title size="xs">{goal.name}</Title>
+                <Title order={2} size="xs">
+                  {goal.name}
+                </Title>
 
                 <Text c="dimmed" size="xs">
-                  {formatCurrency(saved)} de {formatCurrency(objective)}
+                  {formatCurrency(saved)} de {formatCurrency(objective)}{" "}
                   guardados
                 </Text>
               </Stack>

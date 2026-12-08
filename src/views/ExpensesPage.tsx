@@ -32,6 +32,7 @@ import FixedExpensesTable from "../components/Table/expense/FixedExpensesTable";
 import { get_five_months_list } from "../services/transactions/transactionsService";
 import ExpensesByCategoryTable from "../components/Table/expense/ExpensesByCategoryTable";
 import BarVariableExpenseChart from "../components/Graphs/expense/BarVariableExpenseChart";
+import { calculateAverageExpense, getExpenseMonths } from "../utils/expense";
 
 const ExpensesPage = () => {
   const [loading, setLoading] = useState(true);
@@ -95,13 +96,9 @@ const ExpensesPage = () => {
     console.log("variableExpenses", expensesData);
   }, [monthExpenses, fixedExpenses, variableExpenses, expensesData]);
 
-  const average = barExpensesData?.months.length
-    ? barExpensesData.months.reduce((total, month) => {
-        return total + month.total;
-      }, 0) / barExpensesData.months.length
-    : 0;
+  const average = calculateAverageExpense(barExpensesData);
 
-  const listMonths = barExpensesData?.months.map(({ month }) => month) ?? [];
+  const listMonths = getExpenseMonths(barExpensesData);
 
   return (
     <Page>
@@ -125,7 +122,7 @@ const ExpensesPage = () => {
           <Card withBorder radius={"md"} padding="lg" bg={"#184F40"}>
             <Stack align="flex-start" gap={0}>
               <Text c={"white"} size="sm">
-                Expected this month
+                Expected expense this month
               </Text>
               <Title c={"white"} order={2} mt="sm">
                 {formatCurrency(monthExpenses)}
@@ -175,11 +172,7 @@ const ExpensesPage = () => {
             <Group justify="space-between" align="center" w="100%">
               {/* Left side */}
               <Stack gap={4} align="flex-start">
-                <Title
-                  size={"md"}
-                  order={1}
-                  style={{ fontFamily: "Inter, sans-serif" }}
-                >
+                <Title size={"lg"} order={2}>
                   Fixed recurring expenses
                 </Title>
                 <Text size="xs" c={"dimmed"}>
@@ -200,16 +193,25 @@ const ExpensesPage = () => {
                 />
               </Group>
             </Group>
+            <Stack mt={10} gap="sm">
+              <FixedExpensesTable
+                data={fixedExpensesData?.fixed_expenses ?? []}
+              />
+            </Stack>
 
-            <FixedExpensesTable
-              data={fixedExpensesData?.fixed_expenses ?? []}
-            />
-
-            <Divider />
-            <Group mt="15" gap="sm" align="center">
-              <IconRepeat color="gray" size={16} />
-              <Text c="dimmed" size="xs">
-                Monthly - Auto-pay from Checking **4821
+            <Divider mt={"xs"} />
+            <Group justify="space-between" align="center" w="100%">
+              <Text mt={15} size="xs" c={"dimmed"} ta="left">
+                {fixedExpensesData?.fixed_expenses?.length} expense records
+              </Text>
+              <Text fw={600} mt={15} size="xs" ta="left">
+                Total spent{" "}
+                {formatCurrency(
+                  fixedExpensesData?.fixed_expenses?.reduce(
+                    (total, income) => total + income.amount,
+                    0,
+                  ) ?? 0,
+                )}
               </Text>
             </Group>
           </Card>
@@ -220,11 +222,7 @@ const ExpensesPage = () => {
             style={{ gridColumn: "span 5" }}
           >
             <Stack gap={4} align="flex-start">
-              <Title
-                size={"md"}
-                order={1}
-                style={{ fontFamily: "Inter, sans-serif" }}
-              >
+              <Title size={"lg"} order={2}>
                 Variable spending
               </Title>
               <Text size="xs" c={"dimmed"}>
@@ -239,11 +237,7 @@ const ExpensesPage = () => {
             <Divider />
 
             <Stack mt={"xs"} gap={4} align="flex-start">
-              <Title
-                size={"sm"}
-                order={1}
-                style={{ fontFamily: "Inter, sans-serif" }}
-              >
+              <Title size={"sm"} order={2}>
                 {formatCurrency(average)} average per full month
               </Title>
               <Text
@@ -261,11 +255,7 @@ const ExpensesPage = () => {
           <Group justify="space-between" align="center" w="100%">
             {/* Left side */}
             <Stack gap={4} align="flex-start">
-              <Title
-                size={"md"}
-                order={1}
-                style={{ fontFamily: "Inter, sans-serif" }}
-              >
+              <Title size={"lg"} order={2}>
                 Expenses by category
               </Title>
 

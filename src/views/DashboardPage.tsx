@@ -190,7 +190,9 @@ const DashboardPage = () => {
             style={{ gridColumn: "span 7" }}
           >
             <Stack align="flex-start" gap={0} mb={10}>
-              <Title size={"md"}>Cash flow</Title>
+              <Title size={"md"} order={2}>
+                Cash flow
+              </Title>
               <Text size="xs">
                 A little more coming in. A little less going out.
               </Text>
@@ -205,7 +207,9 @@ const DashboardPage = () => {
             style={{ gridColumn: "span 5" }}
           >
             <Stack mb={25} align="flex-start" gap={0}>
-              <Title size={"md"}>Where it went</Title>
+              <Title size={"md"} order={2}>
+                Where it went
+              </Title>
             </Stack>
 
             <ApexChart chartData={categoryData} />
@@ -237,7 +241,10 @@ const DashboardPage = () => {
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <Card withBorder radius="md" padding="lg">
             <Group mt={"15"} justify="space-between" align="center">
-              <Title size={"lg"}> Recent Transactions </Title>
+              <Title size={"lg"} order={2}>
+                {" "}
+                Recent Transactions{" "}
+              </Title>
               <Text size="xs" c={"#20765B"}>
                 View all →
               </Text>
@@ -247,7 +254,7 @@ const DashboardPage = () => {
 
           <Card withBorder radius="md" padding="lg">
             <Group mt={"15"} justify="space-between" align="center">
-              <Title mb={10} size={"lg"}>
+              <Title order={2} mb={10} size={"lg"}>
                 A future worth saving for
               </Title>
               <Text size="xs" c={"#20765B"}>
