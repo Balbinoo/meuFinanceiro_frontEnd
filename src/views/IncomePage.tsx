@@ -14,10 +14,59 @@ import {
   Select,
   Box,
 } from "@mantine/core";
-import TableChart6 from "../components/Table/TableChart6";
 import TableChart9 from "../components/Table/TableChart9";
+import { useEffect, useState } from "react";
+
+import {
+  get_expected_fixed_income,
+  get_expected_month_income,
+  get_expected_variable_income,
+  get_income_list,
+} from "../services/income/incomeService";
+import { formatCurrency } from "../utils/formatCurrency";
+import { get_five_months_list } from "../services/transactions/transactionsService";
+import type { incomes } from "../types/income/incomeType";
+import IncomeLedgerTable from "../components/Table/income/IncomeLedgerTable";
 
 const IncomePage = () => {
+  const [loading, setLoading] = useState(true);
+  const [monthsList, setMonthsList] = useState<string[]>([]);
+
+  const [monthIncome, setMonthIncome] = useState(0);
+  const [fixedIncome, setFixedIncome] = useState(0);
+  const [variableIncome, setVariableIncome] = useState(0);
+  const [selectedPeriod, setSelectedPeriod] = useState<string | null>(() =>
+    new Date().toLocaleString("en-US", { month: "long", year: "numeric" }),
+  );
+  const [incomeList, setIncomeList] = useState<incomes[]>();
+
+  useEffect(() => {
+    async function fetchDate() {
+      setLoading(true);
+
+      try {
+        const [month, fixed, variable, monthsNames, incomeDataList] =
+          await Promise.all([
+            get_expected_month_income(),
+            get_expected_fixed_income(),
+            get_expected_variable_income(),
+            get_five_months_list(),
+            get_income_list(selectedPeriod),
+          ]);
+        setMonthIncome(month.expected_month_income);
+        setFixedIncome(fixed.expected_fixed_income);
+        setVariableIncome(variable.expected_variable_income);
+        setMonthsList(monthsNames.last_five_months);
+        setIncomeList(incomeDataList.income_list);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchDate();
+  }, [selectedPeriod]);
+
   return (
     <Page>
       <Stack gap="xl" maw={1100} mx="auto">
@@ -32,14 +81,6 @@ const IncomePage = () => {
 
           {/* Right side */}
           <Group gap="sm">
-            <Button
-              variant="default"
-              size="sm"
-              leftSection={<CalendarDays size={14} />}
-            >
-              October 2026
-            </Button>
-
             <Button size="sm" bg="#20765B" leftSection={<Plus size={14} />}>
               Add income
             </Button>
@@ -50,10 +91,10 @@ const IncomePage = () => {
           <Card withBorder radius={"md"} padding="lg" bg={"#184F40"}>
             <Stack align="flex-start" gap={0}>
               <Text c={"white"} size="sm">
-                expected income this month
+                Expected income this month
               </Text>
               <Title c={"white"} order={2} mt="sm">
-                R$ 6,800.00
+                {formatCurrency(monthIncome)}
               </Title>
               <Text c={"white"} size="xs" mt="md">
                 Salary - freelance - received in checking
@@ -67,7 +108,7 @@ const IncomePage = () => {
                 Fixed recurring incomes
               </Text>
               <Title order={2} mt="sm">
-                R$ 6000.00
+                {formatCurrency(fixedIncome)}
               </Title>
               <Text c={"dimmed"} size="xs" mt="md">
                 your work income salary
@@ -81,7 +122,7 @@ const IncomePage = () => {
                 Estimated variable income
               </Text>
               <Title order={2} mt="sm">
-                R$ 800
+                {formatCurrency(variableIncome)}
               </Title>
               <Text c={"dimmed"} size="xs" mt="md">
                 income from different sources
@@ -89,18 +130,6 @@ const IncomePage = () => {
             </Stack>
           </Card>
         </SimpleGrid>
-
-        <Group justify="space-between" align="center" w={"100%"}>
-          <Stack gap={4} align="flex-start">
-            <Title order={2}>Income Records</Title>
-            <Text>
-              Money received, organized by origin category and account.
-            </Text>
-          </Stack>
-          <Badge c={"#20765B"} bg={"#EAF3ED"} size="md" radius={"xs"}>
-            Oct 1–23, 2026
-          </Badge>
-        </Group>
 
         <SimpleGrid cols={12}>
           <Card
@@ -112,8 +141,8 @@ const IncomePage = () => {
             <Group justify="space-between" align="center" w="100%">
               {/* Left side */}
               <Stack gap={4} align="flex-start">
-                <Title size={"md"} order={1}>
-                  Income Ledger
+                <Title size={"lg"} order={2}>
+                  Income Records
                 </Title>
                 <Text size="xs" c={"dimmed"}>
                   One row per income record.
@@ -122,28 +151,35 @@ const IncomePage = () => {
 
               {/* Right side */}
               <Group gap="sm">
-                <Badge c={"#20765B"} bg={"#EAF3ED"}>
-                  2 payments
-                </Badge>
+                <Select
+                  size="xs"
+                  w={160}
+                  placeholder="Select month"
+                  leftSection={<CalendarDays size={14} />}
+                  value={selectedPeriod}
+                  onChange={setSelectedPeriod}
+                  data={monthsList}
+                />
               </Group>
             </Group>
 
             <Stack mt={10} gap="sm">
-              <Group gap="xs" justify="flex-start">
-                <Select size="xs" w={120} placeholder="All accounts" />
-                <Select size="xs" w={120} placeholder="All categories" />
-                <Select size="xs" w={135} placeholder="Fixed and variable" />
-              </Group>
-              <TableChart6 />
+              <IncomeLedgerTable data={incomeList ?? []} />
             </Stack>
 
             <Divider mt={"xs"} />
             <Group justify="space-between" align="center" w="100%">
               <Text mt={15} size="xs" c={"dimmed"} ta="left">
-                2 income records
+                {incomeList?.length} income records
               </Text>
               <Text fw={600} mt={15} size="xs" ta="left" c={"#20765B"}>
-                Total received +$6,800.00
+                Total received{" "}
+                {formatCurrency(
+                  incomeList?.reduce(
+                    (total, income) => total + income.amount,
+                    0,
+                  ) ?? 0,
+                )}
               </Text>
             </Group>
           </Card>
@@ -208,19 +244,6 @@ const IncomePage = () => {
           </Card>
         </SimpleGrid>
 
-        <Group justify="space-between" align="center" w={"100%"}>
-          <Stack gap={4} align="flex-start">
-            <Title order={2}>Investments</Title>
-            <Text>
-              Holdings by name, investment type and account, separate from money
-              received.
-            </Text>
-          </Stack>
-          <Badge c={"#20765B"} bg={"#EAF3ED"} size="md" radius={"xs"}>
-            Oct 1–23, 2026
-          </Badge>
-        </Group>
-
         <SimpleGrid cols={12}>
           <Card
             withBorder
@@ -231,11 +254,11 @@ const IncomePage = () => {
             <Group justify="space-between" align="center" w="100%">
               {/* Left side */}
               <Stack gap={4} align="flex-start">
-                <Title size={"md"} order={1}>
-                  Holdings
+                <Title size={"lg"} order={2}>
+                  Investments
                 </Title>
                 <Text size="xs" c={"dimmed"}>
-                  Illustrative holdings detail for the three brokerage accounts.
+                  Holdings detail of your brokerage accounts.
                 </Text>
               </Stack>
 
