@@ -49,7 +49,7 @@ describe("Isolamento de dados - getTotalBalanceFiltered", () => {
     const result = await getTotalBalanceFiltered();
 
     expect(result).toEqual({
-      total_balance: 37000,
+      total_balance: 60000,
     });
   });
 
@@ -59,7 +59,7 @@ describe("Isolamento de dados - getTotalBalanceFiltered", () => {
     const result = await getTotalBalanceFiltered();
 
     expect(result).toEqual({
-      total_balance: 80000,
+      total_balance: 110500,
     });
   });
 
@@ -69,10 +69,10 @@ describe("Isolamento de dados - getTotalBalanceFiltered", () => {
     const result = await getTotalBalanceFiltered();
 
     expect(result).not.toEqual({
-      total_balance: 37000,
+      total_balance: 60000,
     });
     expect(result).toEqual({
-      total_balance: 80000,
+      total_balance: 110500,
     });
   });
 });

@@ -1,4 +1,8 @@
-import type { TotalBalanceResponse } from "../../types/dashboard/dashboardType";
+import type {
+  AvailableBalanceResponse,
+  InvestedBalanceResponse,
+  TotalBalanceResponse,
+} from "../../types/dashboard/dashboardType";
 import type {
   expenseCategoriesResponse,
   topExpensesResponse,
@@ -9,7 +13,35 @@ export const getTotalBalanceFiltered = async (
   account?: string | null,
 ): Promise<TotalBalanceResponse> => {
   const response = await api.get<TotalBalanceResponse>(
-    "/api/economy/balance_filtered/",
+    "/api/economy/total_balance_filtered/",
+    {
+      params: {
+        account: account || undefined,
+      },
+    },
+  );
+  return response.data;
+};
+
+export const getInvestedBalanceFiltered = async (
+  account?: string | null,
+): Promise<InvestedBalanceResponse> => {
+  const response = await api.get<InvestedBalanceResponse>(
+    "/api/economy/invested_balance_filtered/",
+    {
+      params: {
+        account: account || undefined,
+      },
+    },
+  );
+  return response.data;
+};
+
+export const getAvailableBalanceFiltered = async (
+  account?: string | null,
+): Promise<AvailableBalanceResponse> => {
+  const response = await api.get<AvailableBalanceResponse>(
+    "/api/economy/available_balance_filtered/",
     {
       params: {
         account: account || undefined,

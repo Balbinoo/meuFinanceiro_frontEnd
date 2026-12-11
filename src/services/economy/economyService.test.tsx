@@ -19,11 +19,14 @@ describe("getTotalBalanceFiltered", () => {
     vi.mocked(api.get).mockResolvedValue({ data: [] });
     await getTotalBalanceFiltered("");
 
-    expect(api.get).toHaveBeenCalledWith("/api/economy/balance_filtered/", {
-      params: {
-        account: undefined,
+    expect(api.get).toHaveBeenCalledWith(
+      "/api/economy/total_balance_filtered/",
+      {
+        params: {
+          account: undefined,
+        },
       },
-    });
+    );
   });
 
   it("deve passar account como parâmetro", async () => {
@@ -32,11 +35,14 @@ describe("getTotalBalanceFiltered", () => {
 
     await getTotalBalanceFiltered(account);
 
-    expect(api.get).toHaveBeenCalledWith("/api/economy/balance_filtered/", {
-      params: {
-        account: "Banco do Brasil",
+    expect(api.get).toHaveBeenCalledWith(
+      "/api/economy/total_balance_filtered/",
+      {
+        params: {
+          account: "Banco do Brasil",
+        },
       },
-    });
+    );
   });
 
   it("deve retornar os dados recebidos da API getTotalBalanceFiltered", async () => {

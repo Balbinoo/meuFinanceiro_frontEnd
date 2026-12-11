@@ -35,13 +35,23 @@ import type {
   Transaction,
 } from "../types/transactions/transactionsType";
 import AllTransactionsTable from "../components/Table/transactions/AllTransactionsTable";
-import { formatCurrency } from "../utils/formatCurrency";
 import {
+  formatCurrency,
+  judgeColor,
+  judgeSignal,
+} from "../utils/formatCurrency";
+import {
+  getAvailableBalanceFiltered,
   getFilteredExpenseCategories,
+  getInvestedBalanceFiltered,
   getTopExpensesFiltered,
   getTotalBalanceFiltered,
 } from "../services/economy/economyService";
-import type { TotalBalanceResponse } from "../types/dashboard/dashboardType";
+import type {
+  AvailableBalanceResponse,
+  InvestedBalanceResponse,
+  TotalBalanceResponse,
+} from "../types/dashboard/dashboardType";
 import { calculateNetSaving, percentageNetSaving } from "../utils/netSavings";
 
 import type {
@@ -74,8 +84,12 @@ const EconomyPage = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
-  const [balanceFiltered, setBalanceFiltered] =
+  const [totalBalanceFiltered, setTotalBalanceFiltered] =
     useState<TotalBalanceResponse>();
+  const [investedBalanceFiltered, setInvestedBalanceFiltered] =
+    useState<InvestedBalanceResponse>();
+  const [availableBalanceFiltered, setAvailableBalanceFiltered] =
+    useState<AvailableBalanceResponse>();
   const [search, setSearch] = useState("");
   const [ordering, setOrdering] = useState<string>("newest");
   const [selectedType, setSelectedType] = useState("all");
@@ -91,7 +105,9 @@ const EconomyPage = () => {
           categories,
           income,
           expense,
-          balance,
+          totalBalance,
+          investedBalance,
+          availableBalance,
           expenseCategories,
           topExpenses,
         ] = await Promise.all([
@@ -101,6 +117,8 @@ const EconomyPage = () => {
           get_income_filtered(selectedMultiPeriod, selectedAccount),
           get_expense_filtered(selectedMultiPeriod, selectedAccount),
           getTotalBalanceFiltered(selectedAccount),
+          getInvestedBalanceFiltered(selectedAccount),
+          getAvailableBalanceFiltered(selectedAccount),
           getFilteredExpenseCategories(selectedAccount, selectedMultiPeriod),
           getTopExpensesFiltered(selectedAccount, selectedMultiPeriod),
         ]);
@@ -109,7 +127,9 @@ const EconomyPage = () => {
         setAccountsList(accounts.accounts_list);
         setIncomeFiltered(income);
         setExpenseFiltered(expense);
-        setBalanceFiltered(balance);
+        setTotalBalanceFiltered(totalBalance);
+        setInvestedBalanceFiltered(investedBalance);
+        setAvailableBalanceFiltered(availableBalance);
         setExpenseCategoriesData(expenseCategories);
         setTopExpensesData(topExpenses);
       } catch (error) {
@@ -123,7 +143,7 @@ const EconomyPage = () => {
   }, [
     incomeFiltered,
     expenseFiltered,
-    balanceFiltered,
+    totalBalanceFiltered,
     expenseCategoriesData,
     topExpensesData,
   ]);
@@ -265,10 +285,10 @@ const EconomyPage = () => {
         <Card withBorder radius="md" padding="lg" bg="#184F40" c="white">
           <Stack align="flex-start" gap={0}>
             <Text c="white" size="sm">
-              Current balance
+              Total balance
             </Text>
             <Title c={"white"} order={2} mt="sm">
-              {formatCurrency(balanceFiltered?.total_balance || 0)}
+              {formatCurrency(totalBalanceFiltered?.total_balance || 0)}
             </Title>
             <Text c="white" size="xs" mt="sm">
               Everyday checking **4821
@@ -279,13 +299,13 @@ const EconomyPage = () => {
         <Card withBorder radius="md" padding="lg">
           <Stack align="flex-start" gap={0}>
             <Text c="dimmed" size="sm">
-              Money in
+              Available balance
             </Text>
             <Title order={2} mt="sm">
-              {formatCurrency(incomeFiltered?.total_income || 0)}
+              {formatCurrency(availableBalanceFiltered?.available_balance || 0)}
             </Title>
             <Text c={"dimmed"} size="xs" mt="md">
-              {incomeFiltered?.counted || "Multiple"} income transactions
+              The money ready to be used
             </Text>
           </Stack>
         </Card>
@@ -293,37 +313,45 @@ const EconomyPage = () => {
         <Card withBorder radius="md" padding="lg">
           <Stack align="flex-start" gap={0}>
             <Text c="dimmed" size="sm">
-              Money out
+              Invested balance
             </Text>
             <Title order={2} mt="sm">
-              {formatCurrency(expenseFiltered?.total_expense || 0)}
+              {formatCurrency(investedBalanceFiltered?.invested_balance || 0)}
             </Title>
             <Text c={"dimmed"} size="xs" mt="md">
-              {expenseFiltered?.counted || "Multiple"} expense transactions
+              The money strategicaly put aside
             </Text>
           </Stack>
         </Card>
 
         <Card withBorder radius="md" padding="lg">
-          <Stack align="flex-start" gap={0}>
+          <Stack gap={0}>
             <Text c="dimmed" size="sm">
               Net cash flow
             </Text>
-            <Title order={2} mt="sm">
-              {calculateNetSaving(
-                Number(incomeFiltered?.total_income),
-                Number(expenseFiltered?.total_expense),
-              )}{" "}
+            <Title
+              c={judgeColor(
+                Number(incomeFiltered?.total_income) -
+                  Number(expenseFiltered?.total_expense),
+              )}
+              order={2}
+              mt="xs"
+              mb="md"
+            >
+              {formatCurrency(
+                Number(incomeFiltered?.total_income || 0) -
+                  Number(expenseFiltered?.total_expense || 0),
+              )}
             </Title>
-            <Text c="dimmed" size="xs" mt="md">
-              {Number(incomeFiltered?.total_income) === 0
-                ? 0
-                : percentageNetSaving(
-                    Number(incomeFiltered?.total_income),
-                    Number(expenseFiltered?.total_expense),
-                  )}
-              % of this month's income{" "}
-            </Text>
+
+            <Group justify="space-between" w="100%">
+              <Text c="green" fw={600} size="xs">
+                {formatCurrency(incomeFiltered?.total_income || 0)}
+              </Text>
+              <Text c="red" fw={600} size="xs">
+                {formatCurrency(expenseFiltered?.total_expense || 0)}
+              </Text>
+            </Group>
           </Stack>
         </Card>
       </SimpleGrid>
@@ -412,11 +440,21 @@ const EconomyPage = () => {
                 <Group justify="space-between" align="center">
                   <Text size="xs">This account's cash flow</Text>
 
-                  <Text size="xs" c="#20765B">
-                    +
+                  <Text
+                    size="xs"
+                    c={judgeColor(
+                      Number(incomeFiltered?.total_income ?? 0) -
+                        Number(expenseFiltered?.total_expense ?? 0),
+                    )}
+                  >
+                    {judgeSignal(
+                      Number(incomeFiltered?.total_income ?? 0) -
+                        Number(expenseFiltered?.total_expense ?? 0),
+                    )}
+
                     {calculateNetSaving(
-                      Number(incomeFiltered?.total_income),
-                      Number(expenseFiltered?.total_expense),
+                      Number(incomeFiltered?.total_income ?? 0),
+                      Number(expenseFiltered?.total_expense ?? 0),
                     )}
                   </Text>
                 </Group>

@@ -39,7 +39,7 @@ describe("Integração - getTotalBalanceFiltered", () => {
     const result = await getTotalBalanceFiltered();
 
     expect(result).toEqual({
-      total_balance: 37000,
+      total_balance: 60000,
     });
   });
 
@@ -47,7 +47,7 @@ describe("Integração - getTotalBalanceFiltered", () => {
     const result = await getTotalBalanceFiltered("Banco do Brasil");
 
     expect(result).toEqual({
-      total_balance: 12000,
+      total_balance: 17000,
     });
   });
 
