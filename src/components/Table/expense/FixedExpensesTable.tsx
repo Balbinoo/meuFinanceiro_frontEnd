@@ -9,10 +9,6 @@ interface FixedExpensesTableProps {
 }
 
 const FixedExpensesTable = ({ data }: FixedExpensesTableProps) => {
-  const total = data.reduce((sum, element) => {
-    return sum + Number(element.amount);
-  }, 0);
-
   const rows = data.map((element, index) => {
     const info = categoryInfo[element.category] ?? {
       label: element.category,
@@ -44,7 +40,7 @@ const FixedExpensesTable = ({ data }: FixedExpensesTableProps) => {
           </Stack>
         </Table.Td>
         <Table.Td>
-          {<Text size="xs"> {formatDate(element.date)} </Text>}
+          <Text size="xs"> {formatDate(element.date)} </Text>
         </Table.Td>
         <Table.Td>
           <Text fw={600} size="xs">

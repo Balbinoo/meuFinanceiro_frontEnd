@@ -3,6 +3,12 @@ import type {
   ExpectedFixedIncomeResponse,
   ExpectedVariableIncomeResponse,
   IncomeListResponse,
+  InvesmentsListResponse,
+  InvestmentTypesResponse,
+  TotalInvestedResponse,
+  InvestmentListByTypeResponse,
+  InvestmentListByAccountResponse,
+  IncomeTotalFixedVariableResponse,
 } from "../../types/income/incomeType";
 
 import api from "../api";
@@ -48,3 +54,58 @@ export const get_income_list = async (
 
   return response.data;
 };
+
+export const get_investments_list = async (
+  account?: string | null,
+  type?: string | null,
+): Promise<InvesmentsListResponse> => {
+  const response = await api.get<InvesmentsListResponse>(
+    `/api/income_page/investments_list/`,
+    {
+      params: {
+        account: account || undefined,
+        type: type || undefined,
+      },
+    },
+  );
+  return response.data;
+};
+
+export const get_investment_types =
+  async (): Promise<InvestmentTypesResponse> => {
+    const reponse = await api.get<InvestmentTypesResponse>(
+      `/api/income_page/investment_types/`,
+    );
+    return reponse.data;
+  };
+
+export const get_total_invested = async (): Promise<TotalInvestedResponse> => {
+  const reponse = await api.get<TotalInvestedResponse>(
+    `/api/income_page/total_invested/`,
+  );
+  return reponse.data;
+};
+
+export const get_investments_list_by_type =
+  async (): Promise<InvestmentListByTypeResponse> => {
+    const response = await api.get<InvestmentListByTypeResponse>(
+      `/api/income_page/investments_list_by_type/`,
+    );
+    return response.data;
+  };
+
+export const get_investments_list_by_account =
+  async (): Promise<InvestmentListByAccountResponse> => {
+    const response = await api.get<InvestmentListByAccountResponse>(
+      `/api/income_page/investments_list_by_account/`,
+    );
+    return response.data;
+  };
+
+export const get_income_total_fixed_variable =
+  async (): Promise<IncomeTotalFixedVariableResponse> => {
+    const response = await api.get<IncomeTotalFixedVariableResponse>(
+      `/api/income_page/income_total_fixed_variable/`,
+    );
+    return response.data;
+  };

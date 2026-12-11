@@ -16,3 +16,11 @@ export const formatAmount = (
 
   return `${transactionType === "income" ? "+" : "-"}${formattedAmount}`;
 };
+
+export const judgeColor = (value: number) => {
+  return value > 0 ? "#20765B" : "red";
+};
+
+export const judgeSignal = (value: number) => {
+  return value > 0 ? "+" : " ";
+};

@@ -1,7 +1,6 @@
 import { CalendarDays, Plus } from "lucide-react";
 import { Page } from "../layout/Page";
 import {
-  Badge,
   Stack,
   Title,
   Group,
@@ -14,7 +13,7 @@ import {
   Select,
   Box,
 } from "@mantine/core";
-import TableChart9 from "../components/Table/TableChart9";
+import InvestmentTableChart from "../components/Table/income/InvestmentTableChart";
 import { useEffect, useState } from "react";
 
 import {
@@ -22,42 +21,96 @@ import {
   get_expected_month_income,
   get_expected_variable_income,
   get_income_list,
+  get_income_total_fixed_variable,
+  get_investment_types,
+  get_investments_list,
+  get_investments_list_by_account,
+  get_investments_list_by_type,
+  get_total_invested,
 } from "../services/income/incomeService";
 import { formatCurrency } from "../utils/formatCurrency";
-import { get_five_months_list } from "../services/transactions/transactionsService";
-import type { incomes } from "../types/income/incomeType";
+import {
+  get_accounts_list,
+  get_five_months_list,
+} from "../services/transactions/transactionsService";
+import type {
+  byAccount,
+  byType,
+  incomes,
+  IncomeTotalFixedVariableResponse,
+  investments,
+} from "../types/income/incomeType";
 import IncomeLedgerTable from "../components/Table/income/IncomeLedgerTable";
+import { IconBuildingBank } from "@tabler/icons-react";
+import { sumTotalInvested } from "../utils/investments";
 
 const IncomePage = () => {
   const [loading, setLoading] = useState(true);
+  const [totalFixedVariable, setTotalFixedVariable] =
+    useState<IncomeTotalFixedVariableResponse>();
   const [monthsList, setMonthsList] = useState<string[]>([]);
-
+  const [accountsList, setAccountsList] = useState<string[]>([]);
+  const [typesList, setTypesList] = useState<string[]>([]);
+  const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [investmentByAccount, setInvestmentByAccount] = useState<byAccount[]>(
+    [],
+  );
+  const [investmentByType, setInvestmentByType] = useState<byType[]>([]);
   const [monthIncome, setMonthIncome] = useState(0);
+  const [totalInvested, setTotalInvested] = useState(0);
   const [fixedIncome, setFixedIncome] = useState(0);
   const [variableIncome, setVariableIncome] = useState(0);
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(() =>
     new Date().toLocaleString("en-US", { month: "long", year: "numeric" }),
   );
   const [incomeList, setIncomeList] = useState<incomes[]>();
+  const [investmentsList, setInvestmentsList] = useState<investments[]>();
 
   useEffect(() => {
     async function fetchDate() {
       setLoading(true);
 
       try {
-        const [month, fixed, variable, monthsNames, incomeDataList] =
-          await Promise.all([
-            get_expected_month_income(),
-            get_expected_fixed_income(),
-            get_expected_variable_income(),
-            get_five_months_list(),
-            get_income_list(selectedPeriod),
-          ]);
+        const [
+          invested,
+          accounts,
+          types,
+          month,
+          fixed,
+          variable,
+          monthsNames,
+          incomeDataList,
+          investmentsDataList,
+          investByAccount,
+          investByType,
+          incomeTotalFixedVariable,
+        ] = await Promise.all([
+          get_total_invested(),
+          get_accounts_list(),
+          get_investment_types(),
+          get_expected_month_income(),
+          get_expected_fixed_income(),
+          get_expected_variable_income(),
+          get_five_months_list(),
+          get_income_list(selectedPeriod),
+          get_investments_list(selectedAccount, selectedType),
+          get_investments_list_by_account(),
+          get_investments_list_by_type(),
+          get_income_total_fixed_variable(),
+        ]);
+        setTotalInvested(invested.total_invested);
+        setAccountsList(accounts.accounts_list);
+        setTypesList(types.investment_type_list);
         setMonthIncome(month.expected_month_income);
         setFixedIncome(fixed.expected_fixed_income);
         setVariableIncome(variable.expected_variable_income);
         setMonthsList(monthsNames.last_five_months);
         setIncomeList(incomeDataList.income_list);
+        setInvestmentsList(investmentsDataList.investments_list);
+        setInvestmentByAccount(investByAccount.investments_list_by_account);
+        setInvestmentByType(investByType.investments_list_by_type);
+        setTotalFixedVariable(incomeTotalFixedVariable);
       } catch (error) {
         console.error("Error fetching filter data:", error);
       } finally {
@@ -65,7 +118,111 @@ const IncomePage = () => {
       }
     }
     fetchDate();
-  }, [selectedPeriod]);
+  }, [selectedPeriod, selectedAccount, selectedType]);
+  const totalByType = investmentByType.reduce(
+    (sum, item) => sum + Number(item.invested),
+    0,
+  );
+
+  const investmentTypeColors: Record<string, string> = {
+    "Variable Income": "#20765B",
+    Funds: "#85B39C",
+    "Fixed Income": "#D3C29B",
+    Other: "#D8ECE1",
+  };
+
+  const investmentsType = (
+    <>
+      <Progress.Root mt="md" radius="lg" size="md" w="100%">
+        {investmentByType.map((item) => (
+          <Progress.Section
+            key={item.type}
+            value={
+              totalByType > 0 ? (Number(item.invested) / totalByType) * 100 : 0
+            }
+            color={investmentTypeColors[item.type] ?? "#A0A0A0"}
+          />
+        ))}
+      </Progress.Root>
+
+      {investmentByType.map((total) => (
+        <Group key={total.type} justify="space-between" align="center" w="100%">
+          <Group gap="md" align="center">
+            <Box
+              w={10}
+              h={10}
+              style={{
+                backgroundColor: investmentTypeColors[total.type] ?? "#A0A0A0",
+                borderRadius: 3,
+                flexShrink: 0,
+              }}
+            />
+
+            <Text size="xs" fw={300}>
+              {total.type}
+            </Text>
+          </Group>
+
+          <Text size="xs" fw={350}>
+            {formatCurrency(Number(total.invested))}
+          </Text>
+        </Group>
+      ))}
+    </>
+  );
+  const accountColors = ["#20765B", "#85B39C", "#D3C29B", "#D8ECE1", "#A0A0A0"];
+
+  const totalByAccount = investmentByAccount.reduce(
+    (sum, item) => sum + Number(item.invested),
+    0,
+  );
+
+  const investmentsAccount = (
+    <>
+      <Progress.Root mt="md" radius="lg" size="md" w="100%">
+        {investmentByAccount.map((item, index) => (
+          <Progress.Section
+            key={item.account_name}
+            value={
+              totalByAccount > 0
+                ? (Number(item.invested) / totalByAccount) * 100
+                : 0
+            }
+            color={accountColors[index % accountColors.length]}
+          />
+        ))}
+      </Progress.Root>
+
+      {investmentByAccount.map((total, index) => (
+        <Group
+          key={total.account_name}
+          justify="space-between"
+          align="center"
+          w="100%"
+        >
+          <Group gap="md" align="center">
+            <Box
+              w={10}
+              h={10}
+              style={{
+                backgroundColor: accountColors[index % accountColors.length],
+                borderRadius: 3,
+                flexShrink: 0,
+              }}
+            />
+
+            <Text size="xs" fw={300}>
+              {total.account_name}
+            </Text>
+          </Group>
+
+          <Text size="xs" fw={350}>
+            {formatCurrency(Number(total.invested))}
+          </Text>
+        </Group>
+      ))}
+    </>
+  );
 
   return (
     <Page>
@@ -193,16 +350,34 @@ const IncomePage = () => {
           >
             <Stack align="flex-start" gap={"md"}>
               <Text size="md" c={"white"}>
-                Income received
+                Total Income
               </Text>
               <Title c={"white"} order={2}>
-                $6,800.00
+                {formatCurrency(totalFixedVariable?.total ?? 0)}
               </Title>
             </Stack>
             <Progress.Root mt={"md"} radius="lg" size="md" w="100%">
-              <Progress.Section value={(5000 / 6000) * 100} color="#D8ECE1" />
+              <Progress.Section
+                value={
+                  totalFixedVariable?.total
+                    ? ((totalFixedVariable.fixed ?? 0) /
+                        totalFixedVariable.total) *
+                      100
+                    : 0
+                }
+                color="#D8ECE1"
+              />
 
-              <Progress.Section value={(1000 / 6000) * 100} color="#D3C29B" />
+              <Progress.Section
+                value={
+                  totalFixedVariable?.total
+                    ? ((totalFixedVariable.variable ?? 0) /
+                        totalFixedVariable.total) *
+                      100
+                    : 0
+                }
+                color="#D3C29B"
+              />
             </Progress.Root>
 
             <Group mt={"md"} justify="space-between" align="center" w="100%">
@@ -218,7 +393,9 @@ const IncomePage = () => {
                 />
                 <Text c={"white"}>Fixed</Text>
               </Group>
-              <Text c={"white"}>$5800</Text>
+              <Text c={"white"}>
+                {formatCurrency(totalFixedVariable?.fixed || 0)}
+              </Text>
             </Group>
 
             <Group mt={"md"} justify="space-between" align="center" w="100%">
@@ -235,7 +412,9 @@ const IncomePage = () => {
                 <Text c={"white"}> Variable </Text>
               </Group>
 
-              <Text c={"white"}> $1000</Text>
+              <Text c={"white"}>
+                {formatCurrency(totalFixedVariable?.variable || 0)}
+              </Text>
             </Group>
 
             <Text mt={"md"} size="xs" c={"white"}>
@@ -261,30 +440,67 @@ const IncomePage = () => {
                   Holdings detail of your brokerage accounts.
                 </Text>
               </Stack>
-
-              {/* Right side */}
-              <Group gap="sm">
-                <Badge c={"#20765B"} bg={"#EAF3ED"}>
-                  2 payments
-                </Badge>
-              </Group>
             </Group>
 
             <Stack mt={10} gap="sm">
               <Group gap="xs" justify="flex-start">
-                <Select size="xs" w={120} placeholder="All accounts" />
-                <Select size="xs" w={120} placeholder="All investment types" />
+                <Select
+                  w={180}
+                  c="green"
+                  leftSection={<IconBuildingBank size={16} color="#20765B" />}
+                  placeholder={"Accounts"}
+                  data={accountsList}
+                  value={selectedAccount}
+                  onChange={(value) => {
+                    setSelectedAccount(value);
+                  }}
+                  styles={{
+                    input: {
+                      color: "#20765B",
+                      borderColor: "green",
+                    },
+                    section: {
+                      color: "#20765B",
+                    },
+                  }}
+                  clearable
+                  nothingFoundMessage="No accounts found"
+                />
+                <Select
+                  c="green"
+                  w={180}
+                  leftSection={<IconBuildingBank size={16} color="#20765B" />}
+                  placeholder={"types"}
+                  data={typesList}
+                  value={selectedType}
+                  onChange={(value) => {
+                    setSelectedType(value);
+                  }}
+                  styles={{
+                    input: {
+                      color: "#20765B",
+                      borderColor: "green",
+                    },
+                    section: {
+                      color: "#20765B",
+                    },
+                  }}
+                  clearable
+                  nothingFoundMessage="No types found"
+                />
               </Group>
-              <TableChart9 />
+              <InvestmentTableChart data={investmentsList ?? []} />
             </Stack>
 
             <Divider mt={"xs"} />
             <Group justify="space-between" align="center" w="100%">
               <Text mt={15} size="xs" c={"dimmed"} ta="left">
-                6 holdins - 3 accounts
+                {investmentsList?.length} holdings - {accountsList.length}{" "}
+                accounts
               </Text>
               <Text fw={600} mt={15} size="xs" ta="left" c={"#20765B"}>
-                Total invested $60,000.00
+                Total invested{" "}
+                {formatCurrency(sumTotalInvested(investmentsList ?? []))}
               </Text>
             </Group>
           </Card>
@@ -297,161 +513,26 @@ const IncomePage = () => {
           >
             <Stack align="flex-start" gap={"md"}>
               <Text size="md">Total invested</Text>
-              <Title order={2}>$60,000.00</Title>
+              <Title order={2}>{formatCurrency(totalInvested)}</Title>
             </Stack>
             <Divider mt={"md"} mb={"md"} />
 
-            <Stack align="flex-start">
-              <Title fw={600} order={6}>
-                by investment type
+            <Stack gap="sm">
+              <Title fw={600} order={5} ta={"left"}>
+                By investment type
               </Title>
+
+              {investmentsType}
             </Stack>
-
-            <Progress.Root mt={"md"} radius="lg" size="md" w="100%">
-              <Progress.Section value={(30000 / 60000) * 100} color="#20765B" />
-              <Progress.Section value={(22000 / 60000) * 100} color="#85B39C" />
-              <Progress.Section value={(8000 / 60000) * 100} color="#D3C29B" />
-            </Progress.Root>
-
-            <Group mt={"md"} justify="space-between" align="center" w="100%">
-              <Group gap="md" align="center">
-                <Box
-                  w={10}
-                  h={10}
-                  style={{
-                    backgroundColor: "#20765B",
-                    borderRadius: 3,
-                    flexShrink: 0,
-                  }}
-                />
-                <Text size="xs" fw={300}>
-                  Variable income
-                </Text>
-              </Group>
-              <Text size="xs" fw={350}>
-                $30000
-              </Text>
-            </Group>
-
-            <Group mt={"md"} justify="space-between" align="center" w="100%">
-              <Group gap="md" align="center">
-                <Box
-                  w={10}
-                  h={10}
-                  style={{
-                    backgroundColor: "#85B39C",
-                    borderRadius: 3,
-                    flexShrink: 0,
-                  }}
-                />
-                <Text size="xs" fw={300}>
-                  Funds
-                </Text>
-              </Group>
-              <Text size="xs" fw={350}>
-                $22000
-              </Text>
-            </Group>
-
-            <Group mt={"md"} justify="space-between" align="center" w="100%">
-              <Group gap="md" align="center">
-                <Box
-                  w={10}
-                  h={10}
-                  style={{
-                    backgroundColor: "#D3C29B",
-                    borderRadius: 3,
-                    flexShrink: 0,
-                  }}
-                />
-                <Text size="xs" fw={300}>
-                  Fixed income
-                </Text>
-              </Group>
-
-              <Text size="xs" fw={350}>
-                $8000
-              </Text>
-            </Group>
-
             <Divider mt={"md"} mb={"md"} />
 
-            <Stack align="flex-start">
-              <Title fw={600} order={6}>
-                by account
+            <Stack gap="sm">
+              <Title fw={600} order={5} ta={"left"}>
+                By investment account
               </Title>
+
+              {investmentsAccount}
             </Stack>
-
-            <Progress.Root mt={"md"} radius="lg" size="md" w="100%">
-              <Progress.Section value={(30000 / 60000) * 100} color="#20765B" />
-              <Progress.Section value={(22000 / 60000) * 100} color="#85B39C" />
-              <Progress.Section value={(8000 / 60000) * 100} color="#D3C29B" />
-            </Progress.Root>
-
-            <Group mt={"md"} justify="space-between" align="center" w="100%">
-              <Group gap="md" align="center">
-                <Box
-                  w={10}
-                  h={10}
-                  style={{
-                    backgroundColor: "#20765B",
-                    borderRadius: 3,
-                    flexShrink: 0,
-                  }}
-                />
-                <Text size="xs" fw={300}>
-                  Banco do Brasil
-                </Text>
-              </Group>
-              <Text size="xs" fw={350}>
-                $30000
-              </Text>
-            </Group>
-
-            <Group mt={"md"} justify="space-between" align="center" w="100%">
-              <Group gap="md" align="center">
-                <Box
-                  w={10}
-                  h={10}
-                  style={{
-                    backgroundColor: "#85B39C",
-                    borderRadius: 3,
-                    flexShrink: 0,
-                  }}
-                />
-                <Text size="xs" fw={300}>
-                  Caixa
-                </Text>
-              </Group>
-              <Text size="xs" fw={350}>
-                $22000
-              </Text>
-            </Group>
-
-            <Group mt={"md"} justify="space-between" align="center" w="100%">
-              <Group gap="md" align="center">
-                <Box
-                  w={10}
-                  h={10}
-                  style={{
-                    backgroundColor: "#D3C29B",
-                    borderRadius: 3,
-                    flexShrink: 0,
-                  }}
-                />
-                <Text size="xs" fw={300}>
-                  Rico
-                </Text>
-              </Group>
-
-              <Text size="xs" fw={350}>
-                $8000
-              </Text>
-            </Group>
-
-            <Text mt={"md"} size="xs">
-              Salary and freelance in everyday checking
-            </Text>
           </Card>
         </SimpleGrid>
         <Group mt={30} justify="space-between" align="center">

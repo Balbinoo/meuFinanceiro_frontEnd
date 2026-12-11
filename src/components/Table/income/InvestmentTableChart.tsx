@@ -1,4 +1,6 @@
 import { Badge, Table, Text } from "@mantine/core";
+import type { investments } from "../../../types/income/incomeType";
+import { formatCurrency } from "../../../utils/formatCurrency";
 
 const elements = [
   {
@@ -87,13 +89,29 @@ const elements = [
   },
 ];
 
-const TableChart9 = () => {
-  const rows = elements.map((element) => (
+interface investmentsTableProps {
+  data: investments[];
+}
+
+const InvestmentTableChart = ({ data }: investmentsTableProps) => {
+  const rows = data.map((element) => (
     <Table.Tr>
-      <Table.Td>{element.name}</Table.Td>
-      <Table.Td>{element.type}</Table.Td>
-      <Table.Td>{element.account}</Table.Td>
-      <Table.Td>{element.amount}</Table.Td>
+      <Table.Td>
+        <Text size="xs" c="dimmed">
+          {element.name}
+        </Text>
+      </Table.Td>
+      <Table.Td>
+        <Text size="xs">{element.type}</Text>
+      </Table.Td>
+      <Table.Td>
+        <Text size="xs">{element.account_name}</Text>
+      </Table.Td>
+      <Table.Td>
+        <Text fw={600} size="xs">
+          {formatCurrency(element.invested)}
+        </Text>
+      </Table.Td>
     </Table.Tr>
   ));
 
@@ -135,4 +153,4 @@ const TableChart9 = () => {
   );
 };
 
-export default TableChart9;
+export default InvestmentTableChart;
