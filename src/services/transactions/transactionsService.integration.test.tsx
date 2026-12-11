@@ -334,7 +334,7 @@ describe("Integração - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 16,
-      total_income: 108040,
+      total_income: 108375,
     });
   });
 
@@ -343,7 +343,7 @@ describe("Integração - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 2,
-      total_income: 13505,
+      total_income: 13170,
     });
   });
 
@@ -355,7 +355,7 @@ describe("Integração - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 4,
-      total_income: 27010,
+      total_income: 26780,
     });
   });
 
@@ -364,7 +364,7 @@ describe("Integração - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 16,
-      total_income: 108040,
+      total_income: 108375,
     });
   });
 

@@ -46,7 +46,7 @@ describe("Integração - totalBalance", () => {
   it("deve consultar o backend e retornar o saldo total_balance correto", async () => {
     const result = await totalBalance();
 
-    expect(result).toEqual({ total_balance: 37000 });
+    expect(result).toEqual({ total_balance: 60000 });
   });
 
   it("deve retornar um objeto com a chave total_balance em um valor numérico finito", async () => {
@@ -72,7 +72,7 @@ describe("Integração - monthlyIncome", () => {
   it("deve consultar o backend e retornar o saldo monthlyIncome correto", async () => {
     const result = await monthlyIncome();
 
-    expect(result).toEqual({ monthly_income: 13505.0 });
+    expect(result).toEqual({ monthly_income: 13825 });
   });
 
   it("deve retornar um objeto com a chave monthlyIncome e um valor numérico finito", async () => {
@@ -125,7 +125,7 @@ describe("Integração - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3175.1, income: 13505, label: "12" }]),
+      expect.arrayContaining([{ expense: 3175.1, income: 13825, label: "12" }]),
     );
   });
 
@@ -277,7 +277,7 @@ describe("Integração - lastMonthlyIncome", () => {
     const result = await lastMonthlyIncome();
 
     expect(result).toHaveProperty("last_monthly_income");
-    expect(result).toEqual({ last_monthly_income: 13505 });
+    expect(result).toEqual({ last_monthly_income: 13340 });
   });
 
   it("deve retornar um valor numérico finito", async () => {

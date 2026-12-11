@@ -112,7 +112,7 @@ const DashboardPage = () => {
       <Stack gap="xl" maw={1100} mx="auto">
         <Stack gap={4} align="flex-start">
           <Title order={1}>Dashboard</Title>
-          <Text c="dimmed" mt={4}>
+          <Text c="dimmed" mt={"xs"}>
             Welcome back, {username}. Here's the bigger picture of your money.
           </Text>
         </Stack>
@@ -216,7 +216,7 @@ const DashboardPage = () => {
 
             <Divider my={"xs"} />
 
-            <Group mt="15" justify="space-between" align="center">
+            <Group mt="md" justify="space-between" align="center">
               <Text size={"sm"}> Monthly budget </Text>
               <Text size={"sm"}>
                 {formatCurrency(expense)}/{formatCurrency(income / 2)}
@@ -224,7 +224,7 @@ const DashboardPage = () => {
             </Group>
             <Progress
               color="#20765B"
-              mt={10}
+              mt={"md"}
               radius={"lg"}
               size="md"
               value={monthlyBudget(income, expense)}
@@ -240,7 +240,7 @@ const DashboardPage = () => {
 
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <Card withBorder radius="md" padding="lg">
-            <Group mt={"15"} justify="space-between" align="center">
+            <Group mt={"md"} justify="space-between" align="center">
               <Title size={"lg"} order={2}>
                 {" "}
                 Recent Transactions{" "}
@@ -253,8 +253,8 @@ const DashboardPage = () => {
           </Card>
 
           <Card withBorder radius="md" padding="lg">
-            <Group mt={"15"} justify="space-between" align="center">
-              <Title order={2} mb={10} size={"lg"}>
+            <Group mb={"lg"} mt={"md"} justify="space-between" align="center">
+              <Title order={2} mb={"md"} size={"lg"}>
                 A future worth saving for
               </Title>
               <Text size="xs" c={"#20765B"}>
@@ -262,7 +262,7 @@ const DashboardPage = () => {
               </Text>
             </Group>
             <GoalProgressList goals={goals} />
-            <Group mt={5} align="flex-start" gap={0}>
+            <Group mt={"md"} align="flex-start" gap={0}>
               <Text size="xs" c={"dimmed"}>
                 A stronger safety net,one month at a time.
               </Text>

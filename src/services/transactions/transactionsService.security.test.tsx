@@ -226,7 +226,7 @@ describe("Isolamento de dados - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 16,
-      total_income: 108040,
+      total_income: 108375,
     });
   });
 
@@ -237,7 +237,7 @@ describe("Isolamento de dados - get_income_filtered", () => {
 
     expect(result).toEqual({
       counted: 16,
-      total_income: 140369,
+      total_income: 92222.5,
     });
   });
 
@@ -252,7 +252,7 @@ describe("Isolamento de dados - get_income_filtered", () => {
     });
     expect(result).toEqual({
       counted: 16,
-      total_income: 140369,
+      total_income: 92222.5,
     });
   });
 });

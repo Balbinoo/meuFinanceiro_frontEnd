@@ -1,5 +1,13 @@
 export interface TotalBalanceResponse {
-  total_balance: string | number;
+  total_balance: number;
+}
+
+export interface AvailableBalanceResponse {
+  available_balance: number;
+}
+
+export interface InvestedBalanceResponse {
+  invested_balance: number;
 }
 
 export interface MonthlyIncomeResponse {

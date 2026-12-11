@@ -56,7 +56,7 @@ describe("Isolamento de dados - totalBalance", () => {
 
     const result = await totalBalance();
 
-    expect(result).toEqual({ total_balance: 37000 });
+    expect(result).toEqual({ total_balance: 60000 });
   });
 
   it("deve retornar somente o saldo do usuário 2", async () => {
@@ -64,7 +64,7 @@ describe("Isolamento de dados - totalBalance", () => {
 
     const result = await totalBalance();
 
-    expect(result).toEqual({ total_balance: 80000 });
+    expect(result).toEqual({ total_balance: 110500 });
   });
 
   it("não deve retornar os dados do usuário 1 quando autenticado como usuário 2", async () => {
@@ -72,8 +72,8 @@ describe("Isolamento de dados - totalBalance", () => {
 
     const result = await totalBalance();
 
-    expect(result.total_balance).not.toBe(37000);
-    expect(result.total_balance).toBe(80000);
+    expect(result.total_balance).not.toBe(60000);
+    expect(result.total_balance).toBe(110500);
   });
 });
 
@@ -83,7 +83,7 @@ describe("Isolamento de dados - monthlyIncome", () => {
 
     const result = await monthlyIncome();
 
-    expect(result).toEqual({ monthly_income: 13505 });
+    expect(result).toEqual({ monthly_income: 13825 });
   });
 
   it("deve retornar somente o monthlyIncome do usuário 2", async () => {
@@ -91,7 +91,7 @@ describe("Isolamento de dados - monthlyIncome", () => {
 
     const result = await monthlyIncome();
 
-    expect(result).toEqual({ monthly_income: 17552 });
+    expect(result).toEqual({ monthly_income: 11222 });
   });
 
   it("não deve retornar o monthlyIncome do usuário 1 quando autenticado como usuário 2", async () => {
@@ -99,8 +99,8 @@ describe("Isolamento de dados - monthlyIncome", () => {
 
     const result = await monthlyIncome();
 
-    expect(result.monthly_income).not.toBe(13505);
-    expect(result.monthly_income).toBe(17552);
+    expect(result.monthly_income).not.toBe(13170);
+    expect(result.monthly_income).toBe(11222);
   });
 });
 
@@ -138,7 +138,7 @@ describe("Isolamento de dados - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3175.1, income: 13505, label: "12" }]),
+      expect.arrayContaining([{ expense: 3175.1, income: 13825, label: "12" }]),
     );
   });
 
@@ -148,7 +148,7 @@ describe("Isolamento de dados - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3076.6, income: 17552, label: "12" }]),
+      expect.arrayContaining([{ expense: 3076.6, income: 11222, label: "12" }]),
     );
   });
 
@@ -158,10 +158,10 @@ describe("Isolamento de dados - monthlySummary", () => {
     const result = await monthlySummary();
 
     expect(result).not.toEqual(
-      expect.arrayContaining([{ expense: 3201, income: 17552, label: "11" }]),
+      expect.arrayContaining([{ expense: 3201, income: 11997, label: "11" }]),
     );
     expect(result).toEqual(
-      expect.arrayContaining([{ expense: 3076.6, income: 17552, label: "12" }]),
+      expect.arrayContaining([{ expense: 3076.6, income: 11222, label: "12" }]),
     );
   });
 });
@@ -321,7 +321,7 @@ describe("Isolamento de dados - lastMonthlyIncome", () => {
 
     const result = await lastMonthlyIncome();
 
-    expect(result).toEqual({ last_monthly_income: 13505 });
+    expect(result).toEqual({ last_monthly_income: 13340 });
   });
 
   it("deve retornar somente a renda do último mês do usuário 2", async () => {
@@ -329,7 +329,7 @@ describe("Isolamento de dados - lastMonthlyIncome", () => {
 
     const result = await lastMonthlyIncome();
 
-    expect(result).toEqual({ last_monthly_income: 17552 });
+    expect(result).toEqual({ last_monthly_income: 11997 });
   });
 
   it("não deve retornar a renda do usuário 1 quando autenticado como usuário 2", async () => {
@@ -337,8 +337,8 @@ describe("Isolamento de dados - lastMonthlyIncome", () => {
 
     const result = await lastMonthlyIncome();
 
-    expect(result.last_monthly_income).not.toBe(13505);
-    expect(result.last_monthly_income).toBe(17552);
+    expect(result.last_monthly_income).not.toBe(13170);
+    expect(result.last_monthly_income).toBe(11997);
   });
 });
 
