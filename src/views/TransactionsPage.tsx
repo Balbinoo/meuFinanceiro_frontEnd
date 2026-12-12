@@ -229,7 +229,7 @@ const TransactionsPage = () => {
                 <Tabs.Tab
                   value="all"
                   rightSection={
-                    selectedType === "all" ? totalTransactions : null
+                    selectedType === "all" ? " " + totalTransactions : null
                   }
                 >
                   All transactions
@@ -238,7 +238,7 @@ const TransactionsPage = () => {
                 <Tabs.Tab
                   value="income"
                   rightSection={
-                    selectedType === "income" ? totalTransactions : null
+                    selectedType === "income" ? " " + totalTransactions : null
                   }
                 >
                   Income
@@ -247,7 +247,7 @@ const TransactionsPage = () => {
                 <Tabs.Tab
                   value="expense"
                   rightSection={
-                    selectedType === "expense" ? totalTransactions : null
+                    selectedType === "expense" ? " " + totalTransactions : null
                   }
                 >
                   Expenses

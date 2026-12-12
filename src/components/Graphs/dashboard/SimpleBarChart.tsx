@@ -8,6 +8,7 @@ import {
   Legend,
 } from "recharts";
 import type { MonthlySummaryResponse } from "../../../types/dashboard/dashboardType";
+import { formatCurrency } from "../../../utils/formatCurrency";
 
 interface SimpleBarChartProps {
   chartData: MonthlySummaryResponse[];
@@ -34,7 +35,24 @@ const SimpleBarChart = ({ chartData }: SimpleBarChartProps) => {
       <CartesianGrid />
       <XAxis dataKey="label" />
       <YAxis width="auto" />
-      <Tooltip />
+      <Tooltip
+        labelFormatter={(label) => {
+          const month = Number(label);
+          if (Number.isInteger(month) && month >= 1 && month <= 12) {
+            const monthName = new Intl.DateTimeFormat("en-US", {
+              month: "long",
+            }).format(new Date(2000, month - 1, 1));
+
+            return monthName.charAt(0).toUpperCase() + monthName.slice(1);
+          }
+
+          return label;
+        }}
+        formatter={(value, name) => [
+          formatCurrency(Number(value)),
+          name === "income" ? "Receitas" : "Despesas",
+        ]}
+      />
       <Legend />
       <Bar fill="#20765B" dataKey="income" radius={[10, 10, 0, 0]} />
       <Bar fill="#D7C8A8" dataKey="expense" radius={[10, 10, 0, 0]} />

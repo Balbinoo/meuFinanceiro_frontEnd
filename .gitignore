@@ -12,11 +12,27 @@ dist
 dist-ssr
 *.local
 
+# Environment files (keep the example template)
+.env
+.env.*
+!.env.example
+
+# Generated and temporary files
+coverage
+.cache
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj

@@ -64,6 +64,23 @@ const ApexChart = ({ chartData }: ExpensePieChartProps) => {
       position: "right",
     },
 
+    tooltip: {
+      enabled: true,
+      followCursor: true,
+      y: {
+        formatter: (value, options) => {
+          const total =
+            options?.w.globals.seriesTotals.reduce(
+              (sum: number, item: number) => sum + item,
+              0,
+            ) ?? 0;
+          const percentage = total > 0 ? ((value || 0) / total) * 100 : 0;
+
+          return `${value} transactions (${percentage.toFixed(1)}%)`;
+        },
+      },
+    },
+
     responsive: [
       {
         breakpoint: 480,
