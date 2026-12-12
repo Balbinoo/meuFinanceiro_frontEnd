@@ -1,75 +1,85 @@
-# React + TypeScript + Vite
+# MeuFinanceiro
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web para gerenciamento financeiro pessoal, desenvolvida com o objetivo de permitir o controle de receitas, despesas, contas, investimentos e metas financeiras.
 
-Currently, two official plugins are available:
+O MeuFinanceiro é um projeto de desenvolvimento pessoal criado para consolidar conhecimentos em desenvolvimento Full Stack, especialmente na construção de APIs REST, autenticação, modelagem de banco de dados, testes automatizados e desenvolvimento de interfaces com React e TypeScript.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+O projeto está em desenvolvimento e busca aplicar boas práticas de desenvolvimento, organização de código, integração entre frontend e backend, autenticação e persistência de dados.
 
-## React Compiler
+## Tecnologias utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Frontend
+- React
+- TypeScript
+- Mantine
+- React Router
+- Axios
+- ApexCharts
 
-## Expanding the ESLint configuration
+## Como executar o projeto
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Pré-requisitos
+- Python
+- Node.js e npm
+- Docker e Docker Compose
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Frontend
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Entre na pasta do frontend:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+cd frontend
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Instale as dependências:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
 ```
+
+Inicie a aplicação:
+
+```bash
+npm run dev
+```
+
+## Testes
+
+Para executar os testes automatizados do frontend:
+
+```bash
+npm run test
+```
+
+## Screenshots
+
+Dashboard
+
+Visão geral das informações financeiras do usuário, incluindo indicadores e gráficos.
+<img width="2472" height="1195" alt="dashboard" src="https://github.com/user-attachments/assets/6888c49b-c6ad-48b6-a103-71f0297a4b4f" />
+
+Autenticação
+
+Tela de login da aplicação.
+<img width="747" height="742" alt="Login" src="https://github.com/user-attachments/assets/de83ec1e-7c7f-4be9-9a12-c43ebed423b4" />
+
+Transações
+
+Gerenciamento das contas financeiras cadastradas.
+<img width="2462" height="1186" alt="Transactions" src="https://github.com/user-attachments/assets/e1ea8cf4-efa3-4f65-a485-76ec33bb66e9" />
+
+Receitas
+
+Visualização e gerenciamento das receitas.
+<img width="1869" height="939" alt="Income" src="https://github.com/user-attachments/assets/87138546-d478-43fa-ab8a-83ab5d287ae2" />
+
+Despesas
+
+Visualização e gerenciamento das despesas.
+<img width="1863" height="950" alt="expenses" src="https://github.com/user-attachments/assets/19835cc8-2d1c-4a1d-9609-9431511a0df7" />
+
+Testes
+
+O frontend também possui testes automatizados para verificar o comportamento dos componentes e funcionalidades.
+<img width="917" height="228" alt="testesFrontend" src="https://github.com/user-attachments/assets/93108374-f56b-4760-8c45-de591066520a" />
+
