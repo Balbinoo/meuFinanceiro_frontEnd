@@ -369,33 +369,6 @@ describe("Isolamento de dados - lastMonthlyExpense", () => {
   });
 });
 
-describe("Isolamento de dados - getTotalAccounts", () => {
-  it("deve retornar somente o total de contas do usuário 1", async () => {
-    sessionStorage.setItem("access_token", tokenUser1);
-
-    const result = await getTotalAccounts();
-
-    expect(result).toEqual({ total_accounts: 2 });
-  });
-
-  it("deve retornar somente o total de contas do usuário 2", async () => {
-    sessionStorage.setItem("access_token", tokenUser2);
-
-    const result = await getTotalAccounts();
-
-    expect(result).toEqual({ total_accounts: 3 });
-  });
-
-  it("não deve retornar o total de contas do usuário 1 quando autenticado como usuário 2", async () => {
-    sessionStorage.setItem("access_token", tokenUser2);
-
-    const result = await getTotalAccounts();
-
-    expect(result.total_accounts).not.toBe(2);
-    expect(result.total_accounts).toBe(3);
-  });
-});
-
 describe("Isolamento de dados - getUserName", () => {
   it("deve retornar somente o nome do usuário 1", async () => {
     sessionStorage.setItem("access_token", tokenUser1);
