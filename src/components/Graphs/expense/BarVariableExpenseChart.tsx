@@ -73,16 +73,16 @@ const BarVariableExpenseChart = ({ data }: variableExpensesProps) => {
     },
   };
 
-  return React.createElement(
-    "div",
-    null,
-    React.createElement(ReactApexChart, {
-      options,
-      series,
-      type: "bar",
-      width: "100%",
-      height: "180%",
-    }),
+  return (
+    <div>
+      <ReactApexChart
+        options={options}
+        series={series}
+        type="bar"
+        width="100%"
+        height="180%"
+      />
+    </div>
   );
 };
 

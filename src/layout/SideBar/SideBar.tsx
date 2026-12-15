@@ -15,6 +15,8 @@ import { Tooltip, UnstyledButton } from "@mantine/core";
 import { ROUTES } from "../../router/routes";
 import classes from "./SideBar.module.css";
 
+import { IconChartDots2 } from "@tabler/icons-react";
+
 const mainLinksMockdata = [
   { icon: IconGauge, label: "Dashboard", path: ROUTES.DASHBOARD },
   {
@@ -25,6 +27,7 @@ const mainLinksMockdata = [
   { icon: IconPigMoney, label: "Economy", path: ROUTES.ECONOMY },
   { icon: IconMoneybagMinus, label: "Expenses", path: ROUTES.EXPENSES },
   { icon: IconCashPlus, label: "Income", path: ROUTES.INCOME },
+  { icon: IconChartDots2, label: "Evolution", path: ROUTES.EVOLUTION },
   { icon: IconUser, label: "Account", path: ROUTES.ACCOUNT },
   { icon: IconSettings, label: "Settings", path: ROUTES.SETTINGS },
 ];

@@ -12,6 +12,7 @@ const AccountPage = lazy(() => import("../views/AccountPage"));
 const SettingsPage = lazy(() => import("../views/SettingsPage"));
 const ExpensesPage = lazy(() => import("../views/ExpensesPage"));
 const IncomePage = lazy(() => import("../views/IncomePage"));
+const EvolutionPage = lazy(() => import("../views/EvolutionPage"));
 const LoginPage = lazy(() => import("../views/LoginPage"));
 
 export const routes = [
@@ -86,6 +87,14 @@ export const routes = [
             element: (
               <Suspense fallback={<div>Carregando receitas...</div>}>
                 <IncomePage />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTES.EVOLUTION,
+            element: (
+              <Suspense fallback={<div>Carregando evolution...</div>}>
+                <EvolutionPage />
               </Suspense>
             ),
           },

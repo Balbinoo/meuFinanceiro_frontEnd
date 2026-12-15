@@ -1,0 +1,387 @@
+import {
+  Group,
+  Stack,
+  Title,
+  Text,
+  Card,
+  FloatingIndicator,
+  Tabs,
+  SimpleGrid,
+  Divider,
+} from "@mantine/core";
+import { Page } from "../layout/Page";
+import IncomeExpenseLineChart from "../components/Graphs/evolution/IncomeExpenseLineChart";
+import { useState } from "react";
+import classes from "./Demo.module.css";
+import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
+import NetGrowthByAccountChart from "../components/Graphs/evolution/NetGrowthByAccountChart";
+import AverageSpendingByCategoryTable from "../components/Table/evolution/AverageSpendingByCategoryTable";
+import AverageNetGrowthByAccountTable from "../components/Table/evolution/AverageNetGrowthByAccountTable";
+
+const EvolutionPage = () => {
+  const [rootRef, setRootRef] = useState<HTMLDivElement | null>(null);
+  const [value, setValue] = useState<string | null>("1");
+  const [controlsRefs, setControlsRefs] = useState<
+    Record<string, HTMLButtonElement | null>
+  >({});
+  const setControlRef = (val: string) => (node: HTMLButtonElement) => {
+    controlsRefs[val] = node;
+    setControlsRefs(controlsRefs);
+  };
+
+  return (
+    <Page>
+      <Group justify="space-between" align="center" w="100%">
+        <Stack gap={4} align="flex-start">
+          <Title order={2}>Evolution</Title>
+          <Text size="sm" c="dimmed" mt={4}>
+            See how your income, spending, and bank balances change over time.
+          </Text>
+        </Stack>
+
+        <Card withBorder radius="md" padding="xs">
+          <Stack align="flex-start" gap={0}>
+            <Title fw={600} c={"#184F40"} size={"xs"} order={2}>
+              Full history
+            </Title>
+            <Text c={"dimmed"} size="xs">
+              May-Dec 2026 - 7 months
+            </Text>
+          </Stack>
+        </Card>
+      </Group>
+      <Card withBorder radius="md" padding="xs" mt={"md"}>
+        <Group justify="space-between">
+          <Stack align="flex-start" gap={"xs"} m={"md"}>
+            <Title fw={600} c={"#184F40"} size={"md"} order={2}>
+              Income & Expenses
+            </Title>
+            <Text c={"dimmed"} size="xs">
+              Monthly cash flow across connected bank accounts
+            </Text>
+          </Stack>
+
+          <Stack align="flex-end" gap={0} m={"md"}>
+            <Tabs variant="none" value={value} onChange={setValue}>
+              <Tabs.List
+                ref={setRootRef}
+                style={{ position: "relative" }}
+                mb="var(--mantine-spacing-md)"
+              >
+                <Tabs.Tab
+                  size={"xs"}
+                  value="1"
+                  ref={setControlRef("1")}
+                  className={classes.tab}
+                >
+                  Both
+                </Tabs.Tab>
+                <Tabs.Tab
+                  value="2"
+                  ref={setControlRef("2")}
+                  className={classes.tab}
+                >
+                  Income only
+                </Tabs.Tab>
+                <Tabs.Tab
+                  value="3"
+                  ref={setControlRef("3")}
+                  className={classes.tab}
+                >
+                  Expense only
+                </Tabs.Tab>
+
+                <FloatingIndicator
+                  target={value ? controlsRefs[value] : null}
+                  parent={rootRef}
+                  className={classes.indicator}
+                />
+              </Tabs.List>
+
+              {/* <Tabs.Panel value="1">First tab content</Tabs.Panel>
+              <Tabs.Panel value="2">Second tab content</Tabs.Panel>
+              <Tabs.Panel value="3">Third tab content</Tabs.Panel>*/}
+            </Tabs>
+          </Stack>
+        </Group>
+        <Stack>
+          <IncomeExpenseLineChart />
+        </Stack>
+        <Group
+          m="lg"
+          px="md"
+          py="sm"
+          justify="space-between"
+          align="center"
+          gap="sm"
+          bg="#F6F7F3"
+          style={{ borderRadius: "var(--mantine-radius-md)" }}
+        >
+          <Text size="xs" c="#184F40" fw={600}>
+            Income exceeded expenses in all 6 months shown
+          </Text>
+          <Text size="xs" c="dimmed">
+            *May through December
+          </Text>
+        </Group>
+      </Card>
+      <Group mt={"md"}>
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          w="49%"
+          style={{ gridColumn: "span 10" }}
+        >
+          <Stack align="flex-start" gap={"xs"}>
+            <Title fw={600} c={"#184F40"} size={"md"} order={2}>
+              Expenses Category
+            </Title>
+            <Text c={"dimmed"} size="xs">
+              May-Dec 2026 - 7 months
+            </Text>
+          </Stack>
+          <ExpensesByCategoryChart />
+        </Card>
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          style={{ gridColumn: "span 10" }}
+          w={"49%"}
+        >
+          <Stack align="flex-start" gap={"xs"}>
+            <Title fw={600} c={"#184F40"} size={"md"} order={2}>
+              Net growth by bank account
+            </Title>
+            <Text c={"dimmed"} size="xs">
+              May-Dec 2026 - 7 months
+            </Text>
+          </Stack>
+          <NetGrowthByAccountChart />
+        </Card>
+      </Group>
+
+      <Group
+        mt={"md"}
+        mb={"md"}
+        justify="space-between"
+        align="center"
+        w="100%"
+      >
+        <Stack gap={4} align="flex-start">
+          <Title order={2}>What the numbers say</Title>
+          <Text size="sm" c="dimmed" mt={4}>
+            Monthly averages across all 6 months shown, including October to
+            date.
+          </Text>
+        </Stack>
+      </Group>
+
+      <SimpleGrid cols={{ base: 1, sm: 4 }}>
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--mantine-color-red-light) 0%, var(--mantine-color-body) 70%)",
+            borderLeft: "4px solid var(--mantine-color-red-6)",
+          }}
+        >
+          <Stack align="flex-start" gap={0}>
+            <Text c="red" size="xs" fw={700} tt="uppercase" lts="0.08em">
+              Avg. monthly expenses
+            </Text>
+            <Title order={2} size="1.5rem" fw={800} mt="xs" c="red.7">
+              R$ 3630,00
+            </Title>
+            <Text c="dimmed" size="sm" mt="xs">
+              Total spending
+            </Text>
+          </Stack>
+        </Card>
+
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--mantine-color-blue-light) 0%, var(--mantine-color-body) 70%)",
+            borderLeft: "4px solid var(--mantine-color-blue-6)",
+          }}
+        >
+          <Stack align="flex-start" gap={0}>
+            <Text c="blue" size="xs" fw={700} tt="uppercase" lts="0.08em">
+              Avg. monthly income
+            </Text>
+            <Title order={2} size="1.5rem" fw={800} mt="xs" c="blue.7">
+              R$ 6100,00
+            </Title>
+            <Text c="dimmed" size="sm" mt="xs">
+              Total bank-account income
+            </Text>
+          </Stack>
+        </Card>
+
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--mantine-color-violet-light) 0%, var(--mantine-color-body) 70%)",
+            borderLeft: "4px solid var(--mantine-color-violet-6)",
+          }}
+        >
+          <Stack align="flex-start" gap={0}>
+            <Text c="violet" size="xs" fw={700} tt="uppercase" lts="0.08em">
+              Avg. Monthly Savings
+            </Text>
+            <Title order={2} size="1.5rem" fw={800} mt="xs" c="violet.7">
+              R$ 5166,67
+            </Title>
+            <Text c="dimmed" size="sm" mt="xs">
+              Avg. difference between revenues and expenses
+            </Text>
+          </Stack>
+        </Card>
+
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          style={{
+            background:
+              "linear-gradient(135deg, var(--mantine-color-green-light) 0%, var(--mantine-color-body) 70%)",
+            borderLeft: "4px solid var(--mantine-color-green-6)",
+          }}
+        >
+          <Stack gap={0}>
+            <Text c="green" size="xs" fw={700} tt="uppercase" lts="0.08em">
+              Saving rate
+            </Text>
+            <Title order={2} size="2rem" fw={800} mt="xs" c="green.7">
+              40.7%
+            </Title>
+            <Text c="dimmed" size="sm" mt="xs">
+              Revenue that was not consumed by expenses
+            </Text>
+          </Stack>
+        </Card>
+      </SimpleGrid>
+
+      <SimpleGrid mt={"md"} cols={{ base: 1, sm: 2 }}>
+        <Card withBorder radius={"md"} padding="lg">
+          <Stack align="flex-start" gap={"xs"}>
+            <Title size={"md"} fw={600} order={2}>
+              Average spending by category
+            </Title>
+            <Text c={"dimmed"} size="xs">
+              Per month
+            </Text>
+          </Stack>
+          <Divider mt={"xs"} mb={"xs"} />
+          <AverageSpendingByCategoryTable />
+          <Divider mt={"xs"} mb={"xs"} />
+        </Card>
+        <SimpleGrid cols={{ base: 2, sm: 1 }}>
+          <Card withBorder radius={"md"} padding="lg">
+            <Stack align="flex-start" gap={"xs"}>
+              <Title size={"md"} fw={600} order={2}>
+                Average net growth by account
+              </Title>
+              <Text c={"dimmed"} size="xs">
+                Monthly balance change
+              </Text>
+            </Stack>
+            <Divider mt={"xs"} mb={"xs"} />
+            <AverageNetGrowthByAccountTable />
+            <Divider mt={"xs"} mb={"xs"} />
+          </Card>
+          <Stack
+            bg={"#E8F3EC"}
+            gap={"xs"}
+            p="lg"
+            style={{
+              textAlign: "left",
+              border: "1px solid #B8D7C5",
+              borderRadius: "var(--mantine-radius-md)",
+            }}
+          >
+            <Title c={"#174A3D"} size={"md"} fw={600} order={2}>
+              $2,470 average monthly surplus
+            </Title>
+            <Text c={"dimmed"} size="xs">
+              On average, bank-account income was $2,470 higher than expenses.
+            </Text>
+          </Stack>
+        </SimpleGrid>
+      </SimpleGrid>
+
+      <Card withBorder radius={"md"} padding="lg" mt={"md"} bg={"#174A3D"}>
+        <Stack gap={0}>
+          <Stack align="flex-start" mb={"xs"} gap={0}>
+            <Title c={"white"} size={"md"} fw={600} order={2}>
+              How much would you need to live on?
+            </Title>
+            <Text c={"white"} size="xs">
+              Based on $3,708/month in spending from May–Dec, the five complete
+              months shown.
+            </Text>
+          </Stack>
+
+          <SimpleGrid cols={{ base: 1, sm: 3 }}>
+            <Card
+              bg={"#215648"}
+              withBorder
+              radius={"md"}
+              style={{ justifyContent: "flex-start", textAlign: "left" }}
+            >
+              <Text c={"white"} size="xs">
+                3 months
+              </Text>
+              <Title c={"white"} size={"md"} fw={600} order={2}>
+                $11,124
+              </Title>
+            </Card>
+            <Card
+              bg={"#215648"}
+              withBorder
+              radius={"md"}
+              style={{ justifyContent: "flex-start", textAlign: "left" }}
+            >
+              <Text c={"white"} size="xs">
+                6 months
+              </Text>
+              <Title c={"white"} size={"md"} fw={600} order={2}>
+                $22,248
+              </Title>
+            </Card>
+            <Card
+              style={{ justifyContent: "flex-start", textAlign: "left" }}
+              bg={"#215648"}
+              withBorder
+              radius={"md"}
+            >
+              <Text c={"white"} size="xs">
+                9 months
+              </Text>
+              <Title c={"white"} size={"md"} fw={600} order={2}>
+                $44,496
+              </Title>
+            </Card>
+          </SimpleGrid>
+          <Stack align="flex-start">
+            <Text mt={"xs"} size="xs" c={"white"}>
+              Estimates reflect past spending, not future price changes or
+              unexpected costs.
+            </Text>
+          </Stack>
+        </Stack>
+      </Card>
+    </Page>
+  );
+};
+export default EvolutionPage;

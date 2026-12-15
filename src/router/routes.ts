@@ -8,4 +8,5 @@ export const ROUTES = {
   ECONOMY: "/economy",
   EXPENSES: "/expenses",
   INCOME: "/income",
+  EVOLUTION: "/evolution",
 } as const;
