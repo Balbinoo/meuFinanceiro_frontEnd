@@ -11,23 +11,56 @@ import {
 } from "@mantine/core";
 import { Page } from "../layout/Page";
 import IncomeExpenseLineChart from "../components/Graphs/evolution/IncomeExpenseLineChart";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import classes from "./Demo.module.css";
 import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
 import NetGrowthByAccountChart from "../components/Graphs/evolution/NetGrowthByAccountChart";
 import AverageSpendingByCategoryTable from "../components/Table/evolution/AverageSpendingByCategoryTable";
 import AverageNetGrowthByAccountTable from "../components/Table/evolution/AverageNetGrowthByAccountTable";
+import type { AllIncomeExpenseResponse } from "../types/evolution/evolutionType";
+import { get_all_income_expenses } from "../services/evolution/evolutionService";
 
 const EvolutionPage = () => {
+  const [loading, setLoading] = useState(true);
   const [rootRef, setRootRef] = useState<HTMLDivElement | null>(null);
-  const [value, setValue] = useState<string | null>("1");
+  const [selectedTransactionType, setSelectedTransactionType] = useState<
+    "income" | "expense" | "both"
+  >("both");
+
   const [controlsRefs, setControlsRefs] = useState<
     Record<string, HTMLButtonElement | null>
   >({});
+
   const setControlRef = (val: string) => (node: HTMLButtonElement) => {
     controlsRefs[val] = node;
     setControlsRefs(controlsRefs);
   };
+
+  const [allIncomesExpenses, setAllIncomeExpenses] =
+    useState<AllIncomeExpenseResponse>();
+
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+
+      try {
+        const [incomesExpenses] = await Promise.all([
+          get_all_income_expenses(selectedTransactionType),
+        ]);
+        setAllIncomeExpenses(incomesExpenses);
+      } catch (error) {
+        console.error("Error fetching filter data:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [selectedTransactionType]);
+
+  useEffect(() => {
+    console.log("All Incomes and Expenses:", allIncomesExpenses);
+  }, []);
 
   return (
     <Page>
@@ -62,7 +95,19 @@ const EvolutionPage = () => {
           </Stack>
 
           <Stack align="flex-end" gap={0} m={"md"}>
-            <Tabs variant="none" value={value} onChange={setValue}>
+            <Tabs
+              variant="none"
+              value={selectedTransactionType}
+              onChange={(value) => {
+                if (
+                  value === "income" ||
+                  value === "expense" ||
+                  value === "both"
+                ) {
+                  setSelectedTransactionType(value);
+                }
+              }}
+            >
               <Tabs.List
                 ref={setRootRef}
                 style={{ position: "relative" }}
@@ -70,42 +115,44 @@ const EvolutionPage = () => {
               >
                 <Tabs.Tab
                   size={"xs"}
-                  value="1"
-                  ref={setControlRef("1")}
+                  value="both"
+                  ref={setControlRef("both")}
                   className={classes.tab}
                 >
                   Both
                 </Tabs.Tab>
                 <Tabs.Tab
-                  value="2"
-                  ref={setControlRef("2")}
+                  value="income"
+                  ref={setControlRef("income")}
                   className={classes.tab}
                 >
                   Income only
                 </Tabs.Tab>
                 <Tabs.Tab
-                  value="3"
-                  ref={setControlRef("3")}
+                  value="expense"
+                  ref={setControlRef("expense")}
                   className={classes.tab}
                 >
                   Expense only
                 </Tabs.Tab>
 
                 <FloatingIndicator
-                  target={value ? controlsRefs[value] : null}
+                  target={
+                    selectedTransactionType
+                      ? controlsRefs[selectedTransactionType]
+                      : null
+                  }
                   parent={rootRef}
                   className={classes.indicator}
                 />
               </Tabs.List>
-
-              {/* <Tabs.Panel value="1">First tab content</Tabs.Panel>
-              <Tabs.Panel value="2">Second tab content</Tabs.Panel>
-              <Tabs.Panel value="3">Third tab content</Tabs.Panel>*/}
             </Tabs>
           </Stack>
         </Group>
         <Stack>
-          <IncomeExpenseLineChart />
+          {!loading && allIncomesExpenses && (
+            <IncomeExpenseLineChart data={allIncomesExpenses} />
+          )}
         </Stack>
         <Group
           m="lg"
