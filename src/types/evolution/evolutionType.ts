@@ -21,3 +21,10 @@ export interface NetGrowthData {
 export interface AllNetGrowthResponse {
   net_growth: NetGrowthData[];
 }
+
+export interface CalculateAverageResponse {
+  average_monthly_income: 7879.17;
+  average_monthly_expenses: 1794.79;
+  average_monthly_savings: 6084.38;
+  saving_rate: 77.22;
+}

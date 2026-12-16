@@ -22,13 +22,16 @@ import type {
   ExpenseCategoryData,
   AllIncomeExpenseResponse,
   NetGrowthData,
+  CalculateAverageResponse,
 } from "../types/evolution/evolutionType";
 import {
   get_all_expenses_by_category,
   get_all_income_expenses,
   get_all_Net_Growth,
+  get_calculate_average,
 } from "../services/evolution/evolutionService";
 import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
+import { formatCurrency } from "../utils/formatCurrency";
 
 const EvolutionPage = () => {
   const [loading, setLoading] = useState(true);
@@ -36,36 +39,36 @@ const EvolutionPage = () => {
   const [selectedTransactionType, setSelectedTransactionType] = useState<
     "income" | "expense" | "both"
   >("both");
-
   const [controlsRefs, setControlsRefs] = useState<
     Record<string, HTMLButtonElement | null>
   >({});
-
   const setControlRef = (val: string) => (node: HTMLButtonElement) => {
     controlsRefs[val] = node;
     setControlsRefs(controlsRefs);
   };
-
   const [allIncomesExpenses, setAllIncomeExpenses] =
     useState<AllIncomeExpenseResponse>();
   const [allExpensesByCategory, setAllExpensesByCategory] =
     useState<ExpenseCategoryData[]>();
   const [allNetGrowth, setAllNetGrowth] = useState<NetGrowthData[]>();
+  const [allAverages, setAllAverages] = useState<CalculateAverageResponse>();
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
 
       try {
-        const [incomesExpenses, expensesByCategory, netGrowth] =
+        const [incomesExpenses, expensesByCategory, netGrowth, averages] =
           await Promise.all([
             get_all_income_expenses(selectedTransactionType),
             get_all_expenses_by_category(),
             get_all_Net_Growth(),
+            get_calculate_average(),
           ]);
         setAllIncomeExpenses(incomesExpenses);
         setAllExpensesByCategory(expensesByCategory.expenses_by_category);
         setAllNetGrowth(netGrowth.net_growth);
+        setAllAverages(averages);
       } catch (error) {
         console.error("Error fetching filter data:", error);
       } finally {
@@ -80,7 +83,8 @@ const EvolutionPage = () => {
     console.log("All Incomes and Expenses:", allIncomesExpenses);
     console.log("All expenses by category:", allExpensesByCategory);
     console.log("all Net Growth:", allNetGrowth);
-  }, [allIncomesExpenses, allExpensesByCategory, allNetGrowth]);
+    console.log("all averages:", allAverages);
+  }, [allIncomesExpenses, allExpensesByCategory, allNetGrowth, allAverages]);
 
   return (
     <Page>
@@ -269,7 +273,7 @@ const EvolutionPage = () => {
               Avg. monthly expenses
             </Text>
             <Title order={2} size="1.5rem" fw={800} mt="xs" c="red.7">
-              R$ 3630,00
+              {formatCurrency(allAverages?.average_monthly_expenses ?? 0)}
             </Title>
             <Text c="dimmed" size="sm" mt="xs">
               Total spending
@@ -292,7 +296,7 @@ const EvolutionPage = () => {
               Avg. monthly income
             </Text>
             <Title order={2} size="1.5rem" fw={800} mt="xs" c="blue.7">
-              R$ 6100,00
+              {formatCurrency(allAverages?.average_monthly_income ?? 0)}
             </Title>
             <Text c="dimmed" size="sm" mt="xs">
               Total bank-account income
@@ -315,7 +319,7 @@ const EvolutionPage = () => {
               Avg. Monthly Savings
             </Text>
             <Title order={2} size="1.5rem" fw={800} mt="xs" c="violet.7">
-              R$ 5166,67
+              {formatCurrency(allAverages?.average_monthly_savings ?? 0)}
             </Title>
             <Text c="dimmed" size="sm" mt="xs">
               Avg. difference between revenues and expenses
@@ -338,7 +342,7 @@ const EvolutionPage = () => {
               Saving rate
             </Text>
             <Title order={2} size="2rem" fw={800} mt="xs" c="green.7">
-              40.7%
+              {formatCurrency(allAverages?.saving_rate ?? 0)} %
             </Title>
             <Text c="dimmed" size="sm" mt="xs">
               Revenue that was not consumed by expenses

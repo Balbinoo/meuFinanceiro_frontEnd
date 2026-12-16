@@ -2,6 +2,7 @@ import type {
   AllExpensesByCategoryResponse,
   AllIncomeExpenseResponse,
   AllNetGrowthResponse,
+  CalculateAverageResponse,
 } from "../../types/evolution/evolutionType";
 import { api } from "../api";
 
@@ -29,6 +30,14 @@ export async function get_all_expenses_by_category() {
 export async function get_all_Net_Growth() {
   const response = await api.get<AllNetGrowthResponse>(
     "/api/evolution_page/all_account_growth/",
+  );
+
+  return response.data;
+}
+
+export async function get_calculate_average() {
+  const response = await api.get<CalculateAverageResponse>(
+    "/api/evolution_page/calculate_average/",
   );
 
   return response.data;
