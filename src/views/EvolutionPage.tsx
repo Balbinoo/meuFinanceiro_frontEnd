@@ -13,12 +13,22 @@ import { Page } from "../layout/Page";
 import IncomeExpenseLineChart from "../components/Graphs/evolution/IncomeExpenseLineChart";
 import { useState, useEffect } from "react";
 import classes from "./Demo.module.css";
-import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
+
 import NetGrowthByAccountChart from "../components/Graphs/evolution/NetGrowthByAccountChart";
 import AverageSpendingByCategoryTable from "../components/Table/evolution/AverageSpendingByCategoryTable";
 import AverageNetGrowthByAccountTable from "../components/Table/evolution/AverageNetGrowthByAccountTable";
-import type { AllIncomeExpenseResponse } from "../types/evolution/evolutionType";
-import { get_all_income_expenses } from "../services/evolution/evolutionService";
+import type {
+  AllExpensesByCategoryResponse,
+  ExpenseCategoryData,
+  AllIncomeExpenseResponse,
+  NetGrowthData,
+} from "../types/evolution/evolutionType";
+import {
+  get_all_expenses_by_category,
+  get_all_income_expenses,
+  get_all_Net_Growth,
+} from "../services/evolution/evolutionService";
+import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
 
 const EvolutionPage = () => {
   const [loading, setLoading] = useState(true);
@@ -38,16 +48,24 @@ const EvolutionPage = () => {
 
   const [allIncomesExpenses, setAllIncomeExpenses] =
     useState<AllIncomeExpenseResponse>();
+  const [allExpensesByCategory, setAllExpensesByCategory] =
+    useState<ExpenseCategoryData[]>();
+  const [allNetGrowth, setAllNetGrowth] = useState<NetGrowthData[]>();
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
 
       try {
-        const [incomesExpenses] = await Promise.all([
-          get_all_income_expenses(selectedTransactionType),
-        ]);
+        const [incomesExpenses, expensesByCategory, netGrowth] =
+          await Promise.all([
+            get_all_income_expenses(selectedTransactionType),
+            get_all_expenses_by_category(),
+            get_all_Net_Growth(),
+          ]);
         setAllIncomeExpenses(incomesExpenses);
+        setAllExpensesByCategory(expensesByCategory.expenses_by_category);
+        setAllNetGrowth(netGrowth.net_growth);
       } catch (error) {
         console.error("Error fetching filter data:", error);
       } finally {
@@ -60,7 +78,9 @@ const EvolutionPage = () => {
 
   useEffect(() => {
     console.log("All Incomes and Expenses:", allIncomesExpenses);
-  }, []);
+    console.log("All expenses by category:", allExpensesByCategory);
+    console.log("all Net Growth:", allNetGrowth);
+  }, [allIncomesExpenses, allExpensesByCategory, allNetGrowth]);
 
   return (
     <Page>
@@ -188,7 +208,11 @@ const EvolutionPage = () => {
               May-Dec 2026 - 7 months
             </Text>
           </Stack>
-          <ExpensesByCategoryChart />
+          <Stack mt={"md"}>
+            {!loading && allExpensesByCategory && (
+              <ExpensesByCategoryChart data={allExpensesByCategory} />
+            )}
+          </Stack>
         </Card>
         <Card
           withBorder
@@ -205,7 +229,11 @@ const EvolutionPage = () => {
               May-Dec 2026 - 7 months
             </Text>
           </Stack>
-          <NetGrowthByAccountChart />
+          <Stack mt={"md"}>
+            {!loading && allExpensesByCategory && (
+              <NetGrowthByAccountChart data={allNetGrowth!} />
+            )}
+          </Stack>
         </Card>
       </Group>
 

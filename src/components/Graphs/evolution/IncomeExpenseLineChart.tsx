@@ -8,13 +8,13 @@ interface IncomeExpenseLineChartProps {
   data: AllIncomeExpenseResponse;
 }
 
-const IncomeExpenseLineChart = ({ data }: IncomeExpenseLineChartProps) => {
-  const convertToTimestamp = (items: [string, number][]): [number, number][] =>
-    items.map(([date, amount]) => [
-      new Date(`${date}T00:00:00`).getTime(),
-      amount,
-    ]);
+const convertToTimestamp = (items: [string, number][]): [number, number][] =>
+  items.map(([date, amount]) => [
+    new Date(`${date}T00:00:00`).getTime(),
+    amount,
+  ]);
 
+const IncomeExpenseLineChart = ({ data }: IncomeExpenseLineChartProps) => {
   const series: ApexAxisChartSeries = [
     {
       name: "Income",
@@ -41,6 +41,10 @@ const IncomeExpenseLineChart = ({ data }: IncomeExpenseLineChartProps) => {
     },
     dataLabels: {
       enabled: false,
+    },
+    legend: {
+      position: "top",
+      horizontalAlign: "left",
     },
     markers: {
       size: 3,
