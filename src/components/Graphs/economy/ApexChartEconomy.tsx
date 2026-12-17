@@ -3,6 +3,10 @@ import type { ApexOptions } from "apexcharts";
 import { Group, Stack, Text, Box } from "@mantine/core";
 import type { ExpenseCategory } from "../../../types/economy/economyType";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import {
+  categoryColors,
+  getCategoryColor,
+} from "../../../constants/categoryColors";
 
 interface ChartDataProps {
   expenseCategoriesData: ExpenseCategory[];
@@ -41,7 +45,7 @@ const ApexChartEconomy = ({ expenseCategoriesData }: ChartDataProps) => {
 
     labels: validCategories.map((item) => item.category),
 
-    colors: chartColors.slice(0, validCategories.length),
+    colors: validCategories.map((item) => getCategoryColor(item.category)),
 
     plotOptions: {
       pie: {
@@ -143,7 +147,7 @@ const ApexChartEconomy = ({ expenseCategoriesData }: ChartDataProps) => {
                   w={10}
                   h={10}
                   style={{
-                    backgroundColor: chartColors[index % chartColors.length],
+                    backgroundColor: getCategoryColor(item.category),
                     borderRadius: 3,
                     flexShrink: 0,
                   }}

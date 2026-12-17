@@ -1,5 +1,6 @@
 import ReactApexChart from "react-apexcharts";
 import type { ApexOptions } from "apexcharts";
+import { getCategoryColor } from "../../../constants/categoryColors";
 
 interface ExpenseCategory {
   category: string;
@@ -21,16 +22,7 @@ const ApexChart = ({ chartData }: ExpensePieChartProps) => {
 
     labels: chartData.map((item) => item.category),
 
-    colors: [
-      "#20765B",
-      "#A9CBB6",
-      "#D7C8A8",
-      "#7D9C88",
-      "#B59980",
-      "#B8A0C9",
-      "#D98C8C",
-      "#8CA6B8",
-    ],
+    colors: chartData.map((item) => getCategoryColor(item.category)),
 
     plotOptions: {
       pie: {

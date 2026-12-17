@@ -43,6 +43,7 @@ import type {
 import IncomeLedgerTable from "../components/Table/income/IncomeLedgerTable";
 import { IconBuildingBank } from "@tabler/icons-react";
 import { sumTotalInvested } from "../utils/investments";
+import { getIncomeColor } from "../constants/categoryColors";
 
 const IncomePage = () => {
   const [loading, setLoading] = useState(true);
@@ -245,7 +246,7 @@ const IncomePage = () => {
         </Group>
 
         <SimpleGrid cols={{ base: 1, sm: 3 }}>
-          <Card withBorder radius={"md"} padding="lg" bg={"#184F40"}>
+          <Card withBorder radius={"md"} padding="lg" bg={getIncomeColor()}>
             <Stack align="flex-start" gap={0}>
               <Text c={"white"} size="sm">
                 Expected income this month
@@ -346,7 +347,7 @@ const IncomePage = () => {
             radius={"md"}
             padding="lg"
             style={{ gridColumn: "span 4" }}
-            bg={"#184F40"}
+            bg={getIncomeColor()}
           >
             <Stack align="flex-start" gap={"md"}>
               <Text size="md" c={"white"}>

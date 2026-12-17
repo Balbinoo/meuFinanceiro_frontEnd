@@ -3,6 +3,7 @@ import type { ApexOptions } from "apexcharts";
 import ReactApexChart from "react-apexcharts";
 import type { VariableExpensesChartResponse } from "../../../types/expense/expenseType";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import { getExpenseColor } from "../../../constants/categoryColors";
 
 interface variableExpensesProps {
   data: VariableExpensesChartResponse;
@@ -17,7 +18,7 @@ const BarVariableExpenseChart = ({ data }: variableExpensesProps) => {
   ];
 
   const options: ApexOptions = {
-    colors: ["#20765B"],
+    colors: [getExpenseColor()],
     chart: {
       height: 350,
       type: "bar",

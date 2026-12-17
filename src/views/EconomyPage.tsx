@@ -60,6 +60,7 @@ import type {
 } from "../types/economy/economyType";
 import { calculateBiggestExpense } from "../utils/expense";
 import { cashFlowIn, cashFlowOut } from "../utils/progress";
+import { getIncomeColor } from "../constants/categoryColors";
 
 const EconomyPage = () => {
   const [loading, setLoading] = useState(true);
@@ -282,7 +283,13 @@ const EconomyPage = () => {
       </Card>
 
       <SimpleGrid mt={"20"} cols={{ base: 1, sm: 4 }}>
-        <Card withBorder radius="md" padding="lg" bg="#184F40" c="white">
+        <Card
+          withBorder
+          radius="md"
+          padding="lg"
+          bg={getIncomeColor()}
+          c="white"
+        >
           <Stack align="flex-start" gap={0}>
             <Text c="white" size="sm">
               Total balance

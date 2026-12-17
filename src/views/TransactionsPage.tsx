@@ -32,6 +32,7 @@ import { CalendarDays, Download, Plus } from "lucide-react";
 import AllTransactionsTable from "../components/Table/transactions/AllTransactionsTable";
 import { formatCurrency } from "../utils/formatCurrency";
 import { calculateNetSaving, percentageNetSaving } from "../utils/netSavings";
+import { getIncomeColor } from "../constants/categoryColors";
 
 const TransactionsPage = () => {
   const [loading, setLoading] = useState(true);
@@ -191,7 +192,7 @@ const TransactionsPage = () => {
             </Stack>
           </Card>
 
-          <Card withBorder radius={"md"} padding="lg" bg={"#184F40"}>
+          <Card withBorder radius={"md"} padding="lg" bg={getIncomeColor()}>
             <Stack align="flex-start" gap={0}>
               <Text c={"white"} size="sm">
                 Net cash flow

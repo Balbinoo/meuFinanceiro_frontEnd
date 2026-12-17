@@ -37,6 +37,7 @@ import type {
 import { calculatePercentageChange } from "../utils/percentageChange";
 import { calculateNetSaving, percentageNetSaving } from "../utils/netSavings";
 import { monthlyBudget } from "../utils/progress";
+import { getIncomeColor } from "../constants/categoryColors";
 
 const DashboardPage = () => {
   const [accounts, setAccounts] = useState<number>(0);
@@ -118,7 +119,13 @@ const DashboardPage = () => {
         </Stack>
 
         <SimpleGrid cols={{ base: 1, sm: 4 }}>
-          <Card withBorder radius="md" padding="lg" bg="#184F40" c="white">
+          <Card
+            withBorder
+            radius="md"
+            padding="lg"
+            bg={getIncomeColor()}
+            c="white"
+          >
             <Stack align="flex-start" gap={0}>
               <Text c="white" size="sm">
                 Total balance

@@ -33,6 +33,7 @@ import { get_five_months_list } from "../services/transactions/transactionsServi
 import ExpensesByCategoryTable from "../components/Table/expense/ExpensesByCategoryTable";
 import BarVariableExpenseChart from "../components/Graphs/expense/BarVariableExpenseChart";
 import { calculateAverageExpense, getExpenseMonths } from "../utils/expense";
+import { getExpenseColor, getIncomeColor } from "../constants/categoryColors";
 
 const ExpensesPage = () => {
   const [loading, setLoading] = useState(true);
@@ -112,14 +113,18 @@ const ExpensesPage = () => {
 
           {/* Right side */}
           <Group gap="sm">
-            <Button size="sm" bg="#20765B" leftSection={<Plus size={14} />}>
+            <Button
+              size="sm"
+              bg={getExpenseColor()}
+              leftSection={<Plus size={14} />}
+            >
               Add recurring bill
             </Button>
           </Group>
         </Group>
 
         <SimpleGrid cols={{ base: 1, sm: 3 }}>
-          <Card withBorder radius={"md"} padding="lg" bg={"#184F40"}>
+          <Card withBorder radius={"md"} padding="lg" bg={getExpenseColor()}>
             <Stack align="flex-start" gap={0}>
               <Text c={"white"} size="sm">
                 Expected expense this month
