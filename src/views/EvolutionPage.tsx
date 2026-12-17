@@ -23,11 +23,15 @@ import type {
   AllIncomeExpenseResponse,
   NetGrowthData,
   CalculateAverageResponse,
+  AverageByCategory,
+  GrowthByAccount,
 } from "../types/evolution/evolutionType";
 import {
   get_all_expenses_by_category,
   get_all_income_expenses,
   get_all_Net_Growth,
+  get_average_growth_by_account,
+  get_average_spending_by_category,
   get_calculate_average,
 } from "../services/evolution/evolutionService";
 import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
@@ -52,23 +56,41 @@ const EvolutionPage = () => {
     useState<ExpenseCategoryData[]>();
   const [allNetGrowth, setAllNetGrowth] = useState<NetGrowthData[]>();
   const [allAverages, setAllAverages] = useState<CalculateAverageResponse>();
+  const [averageByCategory, setAverageByCategory] =
+    useState<AverageByCategory[]>();
+  const [averageNetGrowthByAccount, setAverageNetGrowthByAccount] =
+    useState<GrowthByAccount[]>();
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
 
       try {
-        const [incomesExpenses, expensesByCategory, netGrowth, averages] =
-          await Promise.all([
-            get_all_income_expenses(selectedTransactionType),
-            get_all_expenses_by_category(),
-            get_all_Net_Growth(),
-            get_calculate_average(),
-          ]);
+        const [
+          incomesExpenses,
+          expensesByCategory,
+          netGrowth,
+          averages,
+          averageSpendingCategory,
+          averageGrowthAccount,
+        ] = await Promise.all([
+          get_all_income_expenses(selectedTransactionType),
+          get_all_expenses_by_category(),
+          get_all_Net_Growth(),
+          get_calculate_average(),
+          get_average_spending_by_category(),
+          get_average_growth_by_account(),
+        ]);
         setAllIncomeExpenses(incomesExpenses);
         setAllExpensesByCategory(expensesByCategory.expenses_by_category);
         setAllNetGrowth(netGrowth.net_growth);
         setAllAverages(averages);
+        setAverageByCategory(
+          averageSpendingCategory.average_spending_by_category,
+        );
+        setAverageNetGrowthByAccount(
+          averageGrowthAccount.average_net_growth_by_account,
+        );
       } catch (error) {
         console.error("Error fetching filter data:", error);
       } finally {
@@ -84,7 +106,16 @@ const EvolutionPage = () => {
     console.log("All expenses by category:", allExpensesByCategory);
     console.log("all Net Growth:", allNetGrowth);
     console.log("all averages:", allAverages);
-  }, [allIncomesExpenses, allExpensesByCategory, allNetGrowth, allAverages]);
+    console.log("all spending by category:", averageByCategory);
+    console.log("average growth by account:", averageNetGrowthByAccount);
+  }, [
+    allIncomesExpenses,
+    allExpensesByCategory,
+    allNetGrowth,
+    allAverages,
+    averageByCategory,
+    averageNetGrowthByAccount,
+  ]);
 
   return (
     <Page>
@@ -234,8 +265,8 @@ const EvolutionPage = () => {
             </Text>
           </Stack>
           <Stack mt={"md"}>
-            {!loading && allExpensesByCategory && (
-              <NetGrowthByAccountChart data={allNetGrowth!} />
+            {!loading && allNetGrowth && (
+              <NetGrowthByAccountChart data={allNetGrowth} />
             )}
           </Stack>
         </Card>
@@ -362,7 +393,7 @@ const EvolutionPage = () => {
             </Text>
           </Stack>
           <Divider mt={"xs"} mb={"xs"} />
-          <AverageSpendingByCategoryTable />
+          <AverageSpendingByCategoryTable data={averageByCategory ?? []} />
           <Divider mt={"xs"} mb={"xs"} />
         </Card>
         <SimpleGrid cols={{ base: 2, sm: 1 }}>
@@ -376,7 +407,9 @@ const EvolutionPage = () => {
               </Text>
             </Stack>
             <Divider mt={"xs"} mb={"xs"} />
-            <AverageNetGrowthByAccountTable />
+            <AverageNetGrowthByAccountTable
+              data={averageNetGrowthByAccount ?? []}
+            />
             <Divider mt={"xs"} mb={"xs"} />
           </Card>
           <Stack

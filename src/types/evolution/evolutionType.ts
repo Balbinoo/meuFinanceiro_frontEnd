@@ -28,3 +28,21 @@ export interface CalculateAverageResponse {
   average_monthly_savings: 6084.38;
   saving_rate: 77.22;
 }
+
+export interface AverageByCategory {
+  category: string;
+  average_spending: number;
+}
+
+export interface AverageSpendingByCategoryResponse {
+  average_spending_by_category: AverageByCategory[];
+}
+
+export interface GrowthByAccount {
+  account_name: string;
+  average_growth: number;
+}
+
+export interface AverageNetGrowthByAccountResponse {
+  average_net_growth_by_account: GrowthByAccount[];
+}

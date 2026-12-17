@@ -1,8 +1,8 @@
-import React from "react";
 import ReactApexChart from "react-apexcharts";
 import type { ApexAxisChartSeries, ApexOptions } from "apexcharts";
 import type { ExpenseCategoryData } from "../../../types/evolution/evolutionType";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import { categoryColors } from "../../../constants/categoryColors";
 
 interface ExpensesByCategoryChartProps {
   data: ExpenseCategoryData[];
@@ -25,14 +25,14 @@ const ExpensesByCategoryChart = ({ data }: ExpensesByCategoryChartProps) => {
       height: 350,
       type: "line",
       zoom: {
-        enabled: false,
-        type: "x",
+        enabled: true,
       },
       toolbar: {
         show: false,
         autoSelected: "zoom",
       },
     },
+    colors: series.map((item) => categoryColors[item.name!] ?? "#999999"),
     dataLabels: {
       enabled: false,
     },

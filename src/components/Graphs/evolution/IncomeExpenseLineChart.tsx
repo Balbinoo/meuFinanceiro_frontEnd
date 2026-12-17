@@ -3,6 +3,10 @@ import ReactApexChart from "react-apexcharts";
 import type { ApexAxisChartSeries, ApexOptions } from "apexcharts";
 import type { AllIncomeExpenseResponse } from "../../../types/evolution/evolutionType";
 import { formatCurrency } from "../../../utils/formatCurrency";
+import {
+  getExpenseColor,
+  getIncomeColor,
+} from "../../../constants/categoryColors";
 
 interface IncomeExpenseLineChartProps {
   data: AllIncomeExpenseResponse;
@@ -19,10 +23,12 @@ const IncomeExpenseLineChart = ({ data }: IncomeExpenseLineChartProps) => {
     {
       name: "Income",
       data: convertToTimestamp(data.income),
+      color: "#49c183",
     },
     {
       name: "Expenses",
       data: convertToTimestamp(data.expenses),
+      color: "#bd4444",
     },
   ];
 

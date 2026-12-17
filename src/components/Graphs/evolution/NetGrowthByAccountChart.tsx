@@ -25,11 +25,11 @@ const NetGrowthByAccountChart = ({ data }: NetGrowthByAccountChartProps) => {
       height: 350,
       type: "line",
       zoom: {
-        enabled: false,
+        enabled: true,
         type: "x",
       },
       toolbar: {
-        show: false,
+        show: true,
         autoSelected: "zoom",
       },
     },

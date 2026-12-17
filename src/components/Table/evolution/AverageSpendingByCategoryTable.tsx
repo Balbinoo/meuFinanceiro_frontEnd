@@ -1,17 +1,14 @@
 import { Table, Text, Center, Stack, Box, Group } from "@mantine/core";
+
 import { formatCurrency } from "../../../utils/formatCurrency";
+import type { AverageByCategory } from "../../../types/evolution/evolutionType";
+import { getCategoryColor } from "../../../constants/categoryColors";
 
-const AverageSpendingByCategoryTable = () => {
-  const elements = [
-    { color: "#20765B", category: "Housing", amount: 1400 },
-    { color: "#A9CBB6", category: "Food", amount: 725 },
-    { color: "#D7C8A8", category: "Shopping", amount: 480 },
-    { color: "#7D9C88", category: "Transport", amount: 328 },
-    { color: "#B59980", category: "Health", amount: 255 },
-    { color: "#B8A0C9", category: "Entertainment", amount: 249 },
-    { color: "#D98C8C", category: "Education", amount: 192 },
-  ];
+interface TableDataProps {
+  data: AverageByCategory[];
+}
 
+const AverageSpendingByCategoryTable = ({ data }: TableDataProps) => {
   return (
     <Table
       withTableBorder={false}
@@ -22,8 +19,8 @@ const AverageSpendingByCategoryTable = () => {
       horizontalSpacing="xs"
     >
       <Table.Tbody>
-        {elements.length > 0 ? (
-          elements.map((element) => (
+        {data.length > 0 ? (
+          data.map((element) => (
             <Table.Tr key={element.category}>
               <Table.Td>
                 <Group gap="sm">
@@ -31,11 +28,12 @@ const AverageSpendingByCategoryTable = () => {
                     w={10}
                     h={10}
                     style={{
-                      backgroundColor: element.color,
+                      backgroundColor: getCategoryColor(element.category),
                       borderRadius: 3,
                       flexShrink: 0,
                     }}
                   />
+
                   <Text size="xs" fw={500}>
                     {element.category}
                   </Text>
@@ -44,7 +42,7 @@ const AverageSpendingByCategoryTable = () => {
 
               <Table.Td style={{ textAlign: "right" }}>
                 <Text size="xs" fw={600}>
-                  {formatCurrency(element.amount)}
+                  {formatCurrency(element.average_spending)}
                 </Text>
               </Table.Td>
             </Table.Tr>
