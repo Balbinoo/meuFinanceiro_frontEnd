@@ -36,6 +36,11 @@ import {
 } from "../services/evolution/evolutionService";
 import ExpensesByCategoryChart from "../components/Graphs/evolution/ExpensesByCategoryChart";
 import { formatCurrency } from "../utils/formatCurrency";
+import {
+  countMonthsFromDates,
+  getMonthFromDate,
+  showMonthYearNamesFromDate,
+} from "../utils/date";
 
 const EvolutionPage = () => {
   const [loading, setLoading] = useState(true);
@@ -132,9 +137,25 @@ const EvolutionPage = () => {
             <Title fw={600} c={"#184F40"} size={"xs"} order={2}>
               Full history
             </Title>
-            <Text c={"dimmed"} size="xs">
-              May-Dec 2026 - 7 months
-            </Text>
+            {allIncomesExpenses?.expenses.length ? (
+              <Text c={"dimmed"} size="xs">
+                {showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+                {" - "}
+                {showMonthYearNamesFromDate(
+                  allIncomesExpenses.expenses[
+                    allIncomesExpenses.expenses.length - 1
+                  ][0],
+                )}
+                {" - "}
+                {countMonthsFromDates(
+                  allIncomesExpenses!.expenses[0][0],
+                  allIncomesExpenses!.expenses[
+                    allIncomesExpenses!.expenses.length - 1
+                  ][0],
+                )}{" "}
+                months
+              </Text>
+            ) : null}
           </Stack>
         </Card>
       </Group>
@@ -209,23 +230,40 @@ const EvolutionPage = () => {
             <IncomeExpenseLineChart data={allIncomesExpenses} />
           )}
         </Stack>
-        <Group
-          m="lg"
-          px="md"
-          py="sm"
-          justify="space-between"
-          align="center"
-          gap="sm"
-          bg="#F6F7F3"
-          style={{ borderRadius: "var(--mantine-radius-md)" }}
-        >
-          <Text size="xs" c="#184F40" fw={600}>
-            Income exceeded expenses in all 6 months shown
-          </Text>
-          <Text size="xs" c="dimmed">
-            *May through December
-          </Text>
-        </Group>
+
+        {allIncomesExpenses?.expenses.length ? (
+          <Group
+            m="lg"
+            px="md"
+            py="sm"
+            justify="space-between"
+            align="center"
+            gap="sm"
+            bg="#F6F7F3"
+            style={{ borderRadius: "var(--mantine-radius-md)" }}
+          >
+            <Text size="xs" c="#184F40" fw={600}>
+              Income exceeded expenses in all{" "}
+              {countMonthsFromDates(
+                allIncomesExpenses.expenses[0][0],
+                allIncomesExpenses.expenses[
+                  allIncomesExpenses.expenses.length - 1
+                ][0],
+              )}{" "}
+              months shown
+            </Text>
+
+            <Text size="xs" c="dimmed">
+              *{showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+              {" through "}
+              {showMonthYearNamesFromDate(
+                allIncomesExpenses.expenses[
+                  allIncomesExpenses.expenses.length - 1
+                ][0],
+              )}
+            </Text>
+          </Group>
+        ) : null}
       </Card>
       <Group mt={"md"}>
         <Card
@@ -239,9 +277,25 @@ const EvolutionPage = () => {
             <Title fw={600} c={"#184F40"} size={"md"} order={2}>
               Expenses Category
             </Title>
-            <Text c={"dimmed"} size="xs">
-              May-Dec 2026 - 7 months
-            </Text>
+            {allIncomesExpenses?.expenses.length ? (
+              <Text c={"dimmed"} size="xs">
+                {showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+                {" - "}
+                {showMonthYearNamesFromDate(
+                  allIncomesExpenses.expenses[
+                    allIncomesExpenses.expenses.length - 1
+                  ][0],
+                )}
+                {" - "}
+                {countMonthsFromDates(
+                  allIncomesExpenses!.expenses[0][0],
+                  allIncomesExpenses!.expenses[
+                    allIncomesExpenses!.expenses.length - 1
+                  ][0],
+                )}{" "}
+                months
+              </Text>
+            ) : null}
           </Stack>
           <Stack mt={"md"}>
             {!loading && allExpensesByCategory && (
@@ -260,9 +314,25 @@ const EvolutionPage = () => {
             <Title fw={600} c={"#184F40"} size={"md"} order={2}>
               Net growth by bank account
             </Title>
-            <Text c={"dimmed"} size="xs">
-              May-Dec 2026 - 7 months
-            </Text>
+            {allIncomesExpenses?.expenses.length ? (
+              <Text c={"dimmed"} size="xs">
+                {showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+                {" - "}
+                {showMonthYearNamesFromDate(
+                  allIncomesExpenses.expenses[
+                    allIncomesExpenses.expenses.length - 1
+                  ][0],
+                )}
+                {" - "}
+                {countMonthsFromDates(
+                  allIncomesExpenses!.expenses[0][0],
+                  allIncomesExpenses!.expenses[
+                    allIncomesExpenses!.expenses.length - 1
+                  ][0],
+                )}{" "}
+                months
+              </Text>
+            ) : null}
           </Stack>
           <Stack mt={"md"}>
             {!loading && allNetGrowth && (
@@ -282,8 +352,14 @@ const EvolutionPage = () => {
         <Stack gap={4} align="flex-start">
           <Title order={2}>What the numbers say</Title>
           <Text size="sm" c="dimmed" mt={4}>
-            Monthly averages across all 6 months shown, including October to
-            date.
+            Monthly averages across all{" "}
+            {countMonthsFromDates(
+              allIncomesExpenses!.expenses[0][0],
+              allIncomesExpenses!.expenses[
+                allIncomesExpenses!.expenses.length - 1
+              ][0],
+            )}{" "}
+            months shown.
           </Text>
         </Stack>
       </Group>
@@ -423,10 +499,19 @@ const EvolutionPage = () => {
             }}
           >
             <Title c={"#174A3D"} size={"md"} fw={600} order={2}>
-              $2,470 average monthly surplus
+              {formatCurrency(
+                (allAverages?.average_monthly_income ?? 0) -
+                  (allAverages?.average_monthly_expenses ?? 0),
+              )}{" "}
+              average monthly surplus
             </Title>
             <Text c={"dimmed"} size="xs">
-              On average, bank-account income was $2,470 higher than expenses.
+              On average, bank-account income was{" "}
+              {formatCurrency(
+                (allAverages?.average_monthly_income ?? 0) -
+                  (allAverages?.average_monthly_expenses ?? 0),
+              )}{" "}
+              higher than expenses.
             </Text>
           </Stack>
         </SimpleGrid>
@@ -439,8 +524,17 @@ const EvolutionPage = () => {
               How much would you need to live on?
             </Title>
             <Text c={"white"} size="xs">
-              Based on $3,708/month in spending from May–Dec, the five complete
-              months shown.
+              Based on{" "}
+              {formatCurrency(allAverages?.average_monthly_expenses ?? 0)}
+              /month in spending from{" "}
+              {showMonthYearNamesFromDate(allIncomesExpenses!.expenses[0][0])}
+              {" to "}
+              {showMonthYearNamesFromDate(
+                allIncomesExpenses!.expenses[
+                  allIncomesExpenses!.expenses.length - 1
+                ][0],
+              )}
+              , these months shown.
             </Text>
           </Stack>
 
@@ -455,7 +549,9 @@ const EvolutionPage = () => {
                 3 months
               </Text>
               <Title c={"white"} size={"md"} fw={600} order={2}>
-                $11,124
+                {formatCurrency(
+                  (allAverages?.average_monthly_expenses ?? 0) * 3,
+                )}
               </Title>
             </Card>
             <Card
@@ -468,7 +564,9 @@ const EvolutionPage = () => {
                 6 months
               </Text>
               <Title c={"white"} size={"md"} fw={600} order={2}>
-                $22,248
+                {formatCurrency(
+                  (allAverages?.average_monthly_expenses ?? 0) * 6,
+                )}
               </Title>
             </Card>
             <Card
@@ -481,7 +579,9 @@ const EvolutionPage = () => {
                 9 months
               </Text>
               <Title c={"white"} size={"md"} fw={600} order={2}>
-                $44,496
+                {formatCurrency(
+                  (allAverages?.average_monthly_expenses ?? 0) * 9,
+                )}
               </Title>
             </Card>
           </SimpleGrid>
