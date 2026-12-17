@@ -8,6 +8,8 @@ import {
   Tabs,
   SimpleGrid,
   Divider,
+  LoadingOverlay,
+  Box,
 } from "@mantine/core";
 import { Page } from "../layout/Page";
 import IncomeExpenseLineChart from "../components/Graphs/evolution/IncomeExpenseLineChart";
@@ -65,6 +67,20 @@ const EvolutionPage = () => {
     useState<AverageByCategory[]>();
   const [averageNetGrowthByAccount, setAverageNetGrowthByAccount] =
     useState<GrowthByAccount[]>();
+
+  const transactionDates = [
+    ...(allIncomesExpenses?.income ?? []).map(([date]) => date),
+    ...(allIncomesExpenses?.expenses ?? []).map(([date]) => date),
+  ].sort();
+
+  const firstTransactionDate = transactionDates[0];
+  const lastTransactionDate = transactionDates[transactionDates.length - 1];
+
+  const hasTransactionDates = transactionDates.length > 0;
+
+  const monthsCount = hasTransactionDates
+    ? countMonthsFromDates(firstTransactionDate, lastTransactionDate)
+    : 0;
 
   useEffect(() => {
     async function fetchData() {
@@ -137,25 +153,19 @@ const EvolutionPage = () => {
             <Title fw={600} c={"#184F40"} size={"xs"} order={2}>
               Full history
             </Title>
-            {allIncomesExpenses?.expenses.length ? (
-              <Text c={"dimmed"} size="xs">
-                {showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+            {hasTransactionDates ? (
+              <Text c="dimmed" size="xs">
+                {showMonthYearNamesFromDate(firstTransactionDate)}
                 {" - "}
-                {showMonthYearNamesFromDate(
-                  allIncomesExpenses.expenses[
-                    allIncomesExpenses.expenses.length - 1
-                  ][0],
-                )}
+                {showMonthYearNamesFromDate(lastTransactionDate)}
                 {" - "}
-                {countMonthsFromDates(
-                  allIncomesExpenses!.expenses[0][0],
-                  allIncomesExpenses!.expenses[
-                    allIncomesExpenses!.expenses.length - 1
-                  ][0],
-                )}{" "}
-                months
+                {monthsCount} months
               </Text>
-            ) : null}
+            ) : (
+              <Text c="dimmed" size="xs">
+                No transaction history available
+              </Text>
+            )}
           </Stack>
         </Card>
       </Group>
@@ -226,9 +236,19 @@ const EvolutionPage = () => {
           </Stack>
         </Group>
         <Stack>
-          {!loading && allIncomesExpenses && (
-            <IncomeExpenseLineChart data={allIncomesExpenses} />
-          )}
+          <Box pos="relative" mih={400}>
+            {allIncomesExpenses && (
+              <IncomeExpenseLineChart data={allIncomesExpenses} />
+            )}
+
+            {loading && (
+              <LoadingOverlay
+                visible
+                zIndex={10}
+                overlayProps={{ radius: "md", blur: 1 }}
+              />
+            )}
+          </Box>
         </Stack>
 
         {allIncomesExpenses?.expenses.length ? (
@@ -277,25 +297,19 @@ const EvolutionPage = () => {
             <Title fw={600} c={"#184F40"} size={"md"} order={2}>
               Expenses Category
             </Title>
-            {allIncomesExpenses?.expenses.length ? (
-              <Text c={"dimmed"} size="xs">
-                {showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+            {hasTransactionDates ? (
+              <Text c="dimmed" size="xs">
+                {showMonthYearNamesFromDate(firstTransactionDate)}
                 {" - "}
-                {showMonthYearNamesFromDate(
-                  allIncomesExpenses.expenses[
-                    allIncomesExpenses.expenses.length - 1
-                  ][0],
-                )}
+                {showMonthYearNamesFromDate(lastTransactionDate)}
                 {" - "}
-                {countMonthsFromDates(
-                  allIncomesExpenses!.expenses[0][0],
-                  allIncomesExpenses!.expenses[
-                    allIncomesExpenses!.expenses.length - 1
-                  ][0],
-                )}{" "}
-                months
+                {monthsCount} months
               </Text>
-            ) : null}
+            ) : (
+              <Text c="dimmed" size="xs">
+                No transaction history available
+              </Text>
+            )}
           </Stack>
           <Stack mt={"md"}>
             {!loading && allExpensesByCategory && (
@@ -314,25 +328,19 @@ const EvolutionPage = () => {
             <Title fw={600} c={"#184F40"} size={"md"} order={2}>
               Net growth by bank account
             </Title>
-            {allIncomesExpenses?.expenses.length ? (
-              <Text c={"dimmed"} size="xs">
-                {showMonthYearNamesFromDate(allIncomesExpenses.expenses[0][0])}
+            {hasTransactionDates ? (
+              <Text c="dimmed" size="xs">
+                {showMonthYearNamesFromDate(firstTransactionDate)}
                 {" - "}
-                {showMonthYearNamesFromDate(
-                  allIncomesExpenses.expenses[
-                    allIncomesExpenses.expenses.length - 1
-                  ][0],
-                )}
+                {showMonthYearNamesFromDate(lastTransactionDate)}
                 {" - "}
-                {countMonthsFromDates(
-                  allIncomesExpenses!.expenses[0][0],
-                  allIncomesExpenses!.expenses[
-                    allIncomesExpenses!.expenses.length - 1
-                  ][0],
-                )}{" "}
-                months
+                {monthsCount} months
               </Text>
-            ) : null}
+            ) : (
+              <Text c="dimmed" size="xs">
+                No transaction history available
+              </Text>
+            )}
           </Stack>
           <Stack mt={"md"}>
             {!loading && allNetGrowth && (
@@ -352,111 +360,106 @@ const EvolutionPage = () => {
         <Stack gap={4} align="flex-start">
           <Title order={2}>What the numbers say</Title>
           <Text size="sm" c="dimmed" mt={4}>
-            Monthly averages across all{" "}
-            {countMonthsFromDates(
-              allIncomesExpenses!.expenses[0][0],
-              allIncomesExpenses!.expenses[
-                allIncomesExpenses!.expenses.length - 1
-              ][0],
-            )}{" "}
-            months shown.
+            Monthly averages across {monthsCount} months shown.
           </Text>
         </Stack>
       </Group>
 
-      <SimpleGrid cols={{ base: 1, sm: 4 }}>
-        <Card
-          withBorder
-          radius="md"
-          padding="lg"
-          style={{
-            background:
-              "linear-gradient(135deg, var(--mantine-color-red-light) 0%, var(--mantine-color-body) 70%)",
-            borderLeft: "4px solid var(--mantine-color-red-6)",
-          }}
-        >
-          <Stack align="flex-start" gap={0}>
-            <Text c="red" size="xs" fw={700} tt="uppercase" lts="0.08em">
-              Avg. monthly expenses
-            </Text>
-            <Title order={2} size="1.5rem" fw={800} mt="xs" c="red.7">
-              {formatCurrency(allAverages?.average_monthly_expenses ?? 0)}
-            </Title>
-            <Text c="dimmed" size="sm" mt="xs">
-              Total spending
-            </Text>
-          </Stack>
-        </Card>
+      {hasTransactionDates && (
+        <SimpleGrid cols={{ base: 1, sm: 4 }}>
+          <Card
+            withBorder
+            radius="md"
+            padding="lg"
+            style={{
+              background:
+                "linear-gradient(135deg, var(--mantine-color-red-light) 0%, var(--mantine-color-body) 70%)",
+              borderLeft: "4px solid var(--mantine-color-red-6)",
+            }}
+          >
+            <Stack align="flex-start" gap={0}>
+              <Text c="red" size="xs" fw={700} tt="uppercase" lts="0.08em">
+                Avg. monthly expenses
+              </Text>
+              <Title order={2} size="1.5rem" fw={800} mt="xs" c="red.7">
+                {formatCurrency(allAverages?.average_monthly_expenses ?? 0)}
+              </Title>
+              <Text c="dimmed" size="sm" mt="xs">
+                Total spending
+              </Text>
+            </Stack>
+          </Card>
 
-        <Card
-          withBorder
-          radius="md"
-          padding="lg"
-          style={{
-            background:
-              "linear-gradient(135deg, var(--mantine-color-blue-light) 0%, var(--mantine-color-body) 70%)",
-            borderLeft: "4px solid var(--mantine-color-blue-6)",
-          }}
-        >
-          <Stack align="flex-start" gap={0}>
-            <Text c="blue" size="xs" fw={700} tt="uppercase" lts="0.08em">
-              Avg. monthly income
-            </Text>
-            <Title order={2} size="1.5rem" fw={800} mt="xs" c="blue.7">
-              {formatCurrency(allAverages?.average_monthly_income ?? 0)}
-            </Title>
-            <Text c="dimmed" size="sm" mt="xs">
-              Total bank-account income
-            </Text>
-          </Stack>
-        </Card>
+          <Card
+            withBorder
+            radius="md"
+            padding="lg"
+            style={{
+              background:
+                "linear-gradient(135deg, var(--mantine-color-blue-light) 0%, var(--mantine-color-body) 70%)",
+              borderLeft: "4px solid var(--mantine-color-blue-6)",
+            }}
+          >
+            <Stack align="flex-start" gap={0}>
+              <Text c="blue" size="xs" fw={700} tt="uppercase" lts="0.08em">
+                Avg. monthly income
+              </Text>
+              <Title order={2} size="1.5rem" fw={800} mt="xs" c="blue.7">
+                {formatCurrency(allAverages?.average_monthly_income ?? 0)}
+              </Title>
+              <Text c="dimmed" size="sm" mt="xs">
+                Total bank-account income
+              </Text>
+            </Stack>
+          </Card>
 
-        <Card
-          withBorder
-          radius="md"
-          padding="lg"
-          style={{
-            background:
-              "linear-gradient(135deg, var(--mantine-color-violet-light) 0%, var(--mantine-color-body) 70%)",
-            borderLeft: "4px solid var(--mantine-color-violet-6)",
-          }}
-        >
-          <Stack align="flex-start" gap={0}>
-            <Text c="violet" size="xs" fw={700} tt="uppercase" lts="0.08em">
-              Avg. Monthly Savings
-            </Text>
-            <Title order={2} size="1.5rem" fw={800} mt="xs" c="violet.7">
-              {formatCurrency(allAverages?.average_monthly_savings ?? 0)}
-            </Title>
-            <Text c="dimmed" size="sm" mt="xs">
-              Avg. difference between revenues and expenses
-            </Text>
-          </Stack>
-        </Card>
+          <Card
+            withBorder
+            radius="md"
+            padding="lg"
+            style={{
+              background:
+                "linear-gradient(135deg, var(--mantine-color-violet-light) 0%, var(--mantine-color-body) 70%)",
+              borderLeft: "4px solid var(--mantine-color-violet-6)",
+            }}
+          >
+            <Stack align="flex-start" gap={0}>
+              <Text c="violet" size="xs" fw={700} tt="uppercase" lts="0.08em">
+                Avg. Monthly Savings
+              </Text>
+              <Title order={2} size="1.5rem" fw={800} mt="xs" c="violet.7">
+                {formatCurrency(allAverages?.average_monthly_savings ?? 0)}
+              </Title>
+              <Text c="dimmed" size="sm" mt="xs">
+                Avg. difference between revenues and expenses
+              </Text>
+            </Stack>
+          </Card>
 
-        <Card
-          withBorder
-          radius="md"
-          padding="lg"
-          style={{
-            background:
-              "linear-gradient(135deg, var(--mantine-color-green-light) 0%, var(--mantine-color-body) 70%)",
-            borderLeft: "4px solid var(--mantine-color-green-6)",
-          }}
-        >
-          <Stack gap={0}>
-            <Text c="green" size="xs" fw={700} tt="uppercase" lts="0.08em">
-              Saving rate
-            </Text>
-            <Title order={2} size="2rem" fw={800} mt="xs" c="green.7">
-              {formatCurrency(allAverages?.saving_rate ?? 0)} %
-            </Title>
-            <Text c="dimmed" size="sm" mt="xs">
-              Revenue that was not consumed by expenses
-            </Text>
-          </Stack>
-        </Card>
-      </SimpleGrid>
+          <Card
+            withBorder
+            radius="md"
+            padding="lg"
+            style={{
+              background:
+                "linear-gradient(135deg, var(--mantine-color-green-light) 0%, var(--mantine-color-body) 70%)",
+              borderLeft: "4px solid var(--mantine-color-green-6)",
+            }}
+          >
+            <Stack gap={0}>
+              <Text c="green" size="xs" fw={700} tt="uppercase" lts="0.08em">
+                Saving rate
+              </Text>
+              <Title order={2} size="2rem" fw={800} mt="xs" c="green.7">
+                {formatCurrency(allAverages?.saving_rate ?? 0)} %
+              </Title>
+              <Text c="dimmed" size="sm" mt="xs">
+                Revenue that was not consumed by expenses
+              </Text>
+            </Stack>
+          </Card>
+        </SimpleGrid>
+      )}
 
       <SimpleGrid mt={"md"} cols={{ base: 1, sm: 2 }}>
         <Card withBorder radius={"md"} padding="lg">
@@ -517,82 +520,80 @@ const EvolutionPage = () => {
         </SimpleGrid>
       </SimpleGrid>
 
-      <Card withBorder radius={"md"} padding="lg" mt={"md"} bg={"#174A3D"}>
-        <Stack gap={0}>
-          <Stack align="flex-start" mb={"xs"} gap={0}>
-            <Title c={"white"} size={"md"} fw={600} order={2}>
-              How much would you need to live on?
-            </Title>
-            <Text c={"white"} size="xs">
-              Based on{" "}
-              {formatCurrency(allAverages?.average_monthly_expenses ?? 0)}
-              /month in spending from{" "}
-              {showMonthYearNamesFromDate(allIncomesExpenses!.expenses[0][0])}
-              {" to "}
-              {showMonthYearNamesFromDate(
-                allIncomesExpenses!.expenses[
-                  allIncomesExpenses!.expenses.length - 1
-                ][0],
-              )}
-              , these months shown.
-            </Text>
-          </Stack>
+      {hasTransactionDates && (
+        <Card withBorder radius={"md"} padding="lg" mt={"md"} bg={"#174A3D"}>
+          <Stack gap={0}>
+            <Stack align="flex-start" mb={"xs"} gap={0}>
+              <Title c={"white"} size={"md"} fw={600} order={2}>
+                How much would you need to live on?
+              </Title>
+              <Text c={"white"} size="xs">
+                Based on{" "}
+                {formatCurrency(allAverages?.average_monthly_expenses ?? 0)}
+                /month in spending from{" "}
+                {showMonthYearNamesFromDate(firstTransactionDate)}
+                {" to "}
+                {showMonthYearNamesFromDate(lastTransactionDate)}, these months
+                shown.
+              </Text>
+            </Stack>
 
-          <SimpleGrid cols={{ base: 1, sm: 3 }}>
-            <Card
-              bg={"#215648"}
-              withBorder
-              radius={"md"}
-              style={{ justifyContent: "flex-start", textAlign: "left" }}
-            >
-              <Text c={"white"} size="xs">
-                3 months
+            <SimpleGrid cols={{ base: 1, sm: 3 }}>
+              <Card
+                bg={"#215648"}
+                withBorder
+                radius={"md"}
+                style={{ justifyContent: "flex-start", textAlign: "left" }}
+              >
+                <Text c={"white"} size="xs">
+                  3 months
+                </Text>
+                <Title c={"white"} size={"md"} fw={600} order={2}>
+                  {formatCurrency(
+                    (allAverages?.average_monthly_expenses ?? 0) * 3,
+                  )}
+                </Title>
+              </Card>
+              <Card
+                bg={"#215648"}
+                withBorder
+                radius={"md"}
+                style={{ justifyContent: "flex-start", textAlign: "left" }}
+              >
+                <Text c={"white"} size="xs">
+                  6 months
+                </Text>
+                <Title c={"white"} size={"md"} fw={600} order={2}>
+                  {formatCurrency(
+                    (allAverages?.average_monthly_expenses ?? 0) * 6,
+                  )}
+                </Title>
+              </Card>
+              <Card
+                style={{ justifyContent: "flex-start", textAlign: "left" }}
+                bg={"#215648"}
+                withBorder
+                radius={"md"}
+              >
+                <Text c={"white"} size="xs">
+                  9 months
+                </Text>
+                <Title c={"white"} size={"md"} fw={600} order={2}>
+                  {formatCurrency(
+                    (allAverages?.average_monthly_expenses ?? 0) * 9,
+                  )}
+                </Title>
+              </Card>
+            </SimpleGrid>
+            <Stack align="flex-start">
+              <Text mt={"xs"} size="xs" c={"white"}>
+                Estimates reflect past spending, not future price changes or
+                unexpected costs.
               </Text>
-              <Title c={"white"} size={"md"} fw={600} order={2}>
-                {formatCurrency(
-                  (allAverages?.average_monthly_expenses ?? 0) * 3,
-                )}
-              </Title>
-            </Card>
-            <Card
-              bg={"#215648"}
-              withBorder
-              radius={"md"}
-              style={{ justifyContent: "flex-start", textAlign: "left" }}
-            >
-              <Text c={"white"} size="xs">
-                6 months
-              </Text>
-              <Title c={"white"} size={"md"} fw={600} order={2}>
-                {formatCurrency(
-                  (allAverages?.average_monthly_expenses ?? 0) * 6,
-                )}
-              </Title>
-            </Card>
-            <Card
-              style={{ justifyContent: "flex-start", textAlign: "left" }}
-              bg={"#215648"}
-              withBorder
-              radius={"md"}
-            >
-              <Text c={"white"} size="xs">
-                9 months
-              </Text>
-              <Title c={"white"} size={"md"} fw={600} order={2}>
-                {formatCurrency(
-                  (allAverages?.average_monthly_expenses ?? 0) * 9,
-                )}
-              </Title>
-            </Card>
-          </SimpleGrid>
-          <Stack align="flex-start">
-            <Text mt={"xs"} size="xs" c={"white"}>
-              Estimates reflect past spending, not future price changes or
-              unexpected costs.
-            </Text>
+            </Stack>
           </Stack>
-        </Stack>
-      </Card>
+        </Card>
+      )}
     </Page>
   );
 };
